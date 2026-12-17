@@ -29,7 +29,27 @@ const js = files.filter((f) => f.type === "chunk");
 const css = files.find((f) => f.fileName.endsWith(".css"));
 assert.equal(js.length, 1);
 assert.ok(css);
+// Keep the notices with the single file even when it leaves the source tree.
+const notices = await Promise.all(
+  ["react", "react-dom", "scheduler", "lucide-react", "zod"].map(
+    async (pkg) => {
+      const license = await readFile(
+        "node_modules/" + pkg + "/LICENSE",
+        "utf8",
+      );
+      return pkg + "\n" + license;
+    },
+  ),
+);
+notices.unshift("Sam in Slack\n" + (await readFile("LICENSE", "utf8")));
 const output = (await readFile("web/index.html", "utf8"))
+  .replace(
+    "</body>",
+    () =>
+      '<template id="license-notices"><pre>' +
+      notices.join("\n\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
+      "</pre></template></body>",
+  )
   .replace(
     'href="/parcel.svg"',
     'href="' + (await image("parcel.svg", "svg+xml")) + '"',

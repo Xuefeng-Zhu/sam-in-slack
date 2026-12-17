@@ -4,6 +4,8 @@
 
 Type `/sam` to choose the first supplier to call and the next lot to pick. Open `/sam dashboard` to see how many of Monday’s 140 orders are ready now and how many depend on a promised delivery. In the CrunchCo scenario, 117 are ready from stock. A 50-pack delivery covers all 140 only if the gingerbread lot passes inspection. With that lot on hold, 133 would be ready.
 
+[Download the standalone demo](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.0.0/Sam-in-Slack-demo.zip), unzip it and open `Sam-in-Slack.html` to try both roles with recorded SCO data. No install or Slack account is needed.
+
 Run `npm ci` and `npm start` with Node.js 24, then open [the interactive preview](http://127.0.0.1:4178). Or run `./scripts/setup-sco.sh --docker` on an isolated x86-64 Linux machine to start a fresh SCO instance and Sam together. Neither preview needs a Slack account. See the [reviewer guide](docs/review.md) and [real Slack setup](#run-in-slack).
 
 ## Choose a review path
@@ -112,6 +114,10 @@ The [SCO client](src/sco.ts) calls five read-only JSON-RPC tools on the stateles
 - `npm run capture` replaces the recorded dataset with a new projection from the public demo. Review the diff before distributing.
 
 The preview is loopback-only. Do not expose it as a hosted Slack receiver. Its identity switcher is for demonstration.
+
+## License
+
+Sam in Slack is available under the [MIT License](LICENSE). The standalone demo includes notices for its bundled libraries. The [contest data](https://github.com/isc-chlangle/sc-developer-contest-setup) and InterSystems products come from their respective providers.
 
 ## Bonus Table
 
