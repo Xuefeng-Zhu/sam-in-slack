@@ -1,0 +1,1154 @@
+{
+  "[\"next_lot\",{\"product\":\"PART004\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART004",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "258f96f8-0007-4008-9ec4-00623a2778ea",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-14",
+      "quantity": 50,
+      "unit": "Each"
+    }
+  },
+  "[\"humidity_risk\",{}]": {
+    "today": "2026-12-11",
+    "threshold": 75,
+    "high_days": [
+      {
+        "label": "LOC-WARE-001",
+        "value": 3
+      }
+    ],
+    "forecast": [
+      {
+        "location": "LOC-WARE-001",
+        "day": "2026-12-11",
+        "humidity": 62
+      },
+      {
+        "location": "LOC-WARE-001",
+        "day": "2026-12-12",
+        "humidity": 75
+      },
+      {
+        "location": "LOC-WARE-001",
+        "day": "2026-12-13",
+        "humidity": 81
+      },
+      {
+        "location": "LOC-WARE-001",
+        "day": "2026-12-14",
+        "humidity": 89
+      },
+      {
+        "location": "LOC-WARE-001",
+        "day": "2026-12-15",
+        "humidity": 78
+      },
+      {
+        "location": "LOC-WARE-001",
+        "day": "2026-12-16",
+        "humidity": 68
+      },
+      {
+        "location": "LOC-WARE-001",
+        "day": "2026-12-17",
+        "humidity": 60
+      }
+    ]
+  },
+  "[\"supplier_on_time\",{}]": {
+    "today": "2026-12-11",
+    "suppliers": [
+      {
+        "name": "North Pole Confections",
+        "received": 304,
+        "on_time": 169,
+        "percent": 55.6
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "received": 292,
+        "on_time": 165,
+        "percent": 56.5
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "received": 267,
+        "on_time": 153,
+        "percent": 57.3
+      },
+      {
+        "name": "Ribbon & Box Packaging",
+        "received": 269,
+        "on_time": 162,
+        "percent": 60.2
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "received": 259,
+        "on_time": 160,
+        "percent": 61.8
+      },
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "received": 276,
+        "on_time": 185,
+        "percent": 67
+      }
+    ]
+  },
+  "[\"next_lot\",{\"product\":\"PART004\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART004",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "7c6c1fec-05e8-4c04-864c-c1be8d6d942e",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-04",
+      "quantity": 93,
+      "unit": "Each"
+    }
+  },
+  "[\"list_issues\",{}]": {
+    "today": "2026-12-11",
+    "issues": [
+      {
+        "location": "LOC-WARE-001",
+        "category": "Humidity",
+        "description": "2026-12-15"
+      },
+      {
+        "location": "LOC-WARE-001",
+        "category": "Humidity",
+        "description": "2026-12-14"
+      },
+      {
+        "location": "LOC-WARE-001",
+        "category": "Humidity",
+        "description": "2026-12-13"
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":0,\"hold_lot\":\"\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 117,
+    "blocked": 23,
+    "additional_ready": 0,
+    "gap": 50,
+    "remaining_gap": 50,
+    "extra_packs": 0,
+    "ready_without_hold": 117,
+    "hold_lot": "",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 23,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 117
+      },
+      {
+        "strategy": "same_day",
+        "ready": 117
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 117
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":0,\"hold_lot\":\"258f96f8-0007-4008-9ec4-00623a2778ea\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 116,
+    "blocked": 24,
+    "additional_ready": 0,
+    "gap": 50,
+    "remaining_gap": 50,
+    "extra_packs": 0,
+    "ready_without_hold": 117,
+    "hold_lot": "258f96f8-0007-4008-9ec4-00623a2778ea",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 17,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 116
+      },
+      {
+        "strategy": "same_day",
+        "ready": 116
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 116
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":5,\"hold_lot\":\"258f96f8-0007-4008-9ec4-00623a2778ea\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 118,
+    "blocked": 22,
+    "additional_ready": 2,
+    "gap": 50,
+    "remaining_gap": 45,
+    "extra_packs": 5,
+    "ready_without_hold": 120,
+    "hold_lot": "258f96f8-0007-4008-9ec4-00623a2778ea",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 17,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 118
+      },
+      {
+        "strategy": "same_day",
+        "ready": 118
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 118
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":5,\"hold_lot\":\"\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 120,
+    "blocked": 20,
+    "additional_ready": 3,
+    "gap": 50,
+    "remaining_gap": 45,
+    "extra_packs": 5,
+    "ready_without_hold": 120,
+    "hold_lot": "",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 23,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 120
+      },
+      {
+        "strategy": "same_day",
+        "ready": 120
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 121
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":6,\"hold_lot\":\"258f96f8-0007-4008-9ec4-00623a2778ea\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 118,
+    "blocked": 22,
+    "additional_ready": 2,
+    "gap": 50,
+    "remaining_gap": 44,
+    "extra_packs": 6,
+    "ready_without_hold": 119,
+    "hold_lot": "258f96f8-0007-4008-9ec4-00623a2778ea",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 17,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 118
+      },
+      {
+        "strategy": "same_day",
+        "ready": 119
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 119
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":6,\"hold_lot\":\"\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 119,
+    "blocked": 21,
+    "additional_ready": 2,
+    "gap": 50,
+    "remaining_gap": 44,
+    "extra_packs": 6,
+    "ready_without_hold": 119,
+    "hold_lot": "",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 23,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 119
+      },
+      {
+        "strategy": "same_day",
+        "ready": 121
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 122
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":20,\"hold_lot\":\"258f96f8-0007-4008-9ec4-00623a2778ea\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 124,
+    "blocked": 16,
+    "additional_ready": 8,
+    "gap": 50,
+    "remaining_gap": 30,
+    "extra_packs": 20,
+    "ready_without_hold": 127,
+    "hold_lot": "258f96f8-0007-4008-9ec4-00623a2778ea",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 17,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 124
+      },
+      {
+        "strategy": "same_day",
+        "ready": 125
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 126
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":20,\"hold_lot\":\"\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 127,
+    "blocked": 13,
+    "additional_ready": 10,
+    "gap": 50,
+    "remaining_gap": 30,
+    "extra_packs": 20,
+    "ready_without_hold": 127,
+    "hold_lot": "",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 23,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 127
+      },
+      {
+        "strategy": "same_day",
+        "ready": 127
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 129
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":50,\"hold_lot\":\"258f96f8-0007-4008-9ec4-00623a2778ea\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 133,
+    "blocked": 7,
+    "additional_ready": 17,
+    "gap": 50,
+    "remaining_gap": 0,
+    "extra_packs": 50,
+    "ready_without_hold": 140,
+    "hold_lot": "258f96f8-0007-4008-9ec4-00623a2778ea",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 17,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 133
+      },
+      {
+        "strategy": "same_day",
+        "ready": 129
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 129
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":50,\"hold_lot\":\"\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 140,
+    "blocked": 0,
+    "additional_ready": 23,
+    "gap": 50,
+    "remaining_gap": 0,
+    "extra_packs": 50,
+    "ready_without_hold": 140,
+    "hold_lot": "",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 23,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 140
+      },
+      {
+        "strategy": "same_day",
+        "ready": 140
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 140
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":63,\"hold_lot\":\"\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 140,
+    "blocked": 0,
+    "additional_ready": 23,
+    "gap": 50,
+    "remaining_gap": 0,
+    "extra_packs": 63,
+    "ready_without_hold": 140,
+    "hold_lot": "",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 23,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 23,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 140
+      },
+      {
+        "strategy": "same_day",
+        "ready": 140
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 140
+      }
+    ]
+  },
+  "[\"simulate_replenishment\",{\"extra_packs\":63,\"hold_lot\":\"258f96f8-0007-4008-9ec4-00623a2778ea\"}]": {
+    "today": "2026-12-11",
+    "location": "LOC-WARE-001",
+    "ship_by": "2026-12-14",
+    "basis": "committed",
+    "orders": 140,
+    "ready": 133,
+    "blocked": 7,
+    "additional_ready": 17,
+    "gap": 50,
+    "remaining_gap": 0,
+    "extra_packs": 63,
+    "ready_without_hold": 140,
+    "hold_lot": "258f96f8-0007-4008-9ec4-00623a2778ea",
+    "calls": [
+      {
+        "name": "Cocoa Ridge Chocolatiers",
+        "shipment": "d9882c88-e199-4d8b-a7c6-42243814230c",
+        "due": "2026-12-09",
+        "packs": 440,
+        "additional_ready": 17,
+        "overdue_days": 2,
+        "on_time_pct": 67
+      },
+      {
+        "name": "Golden Oven Bakery",
+        "shipment": "a4d7b9fc-95b6-4c94-b1f9-dbc8a34f44d0",
+        "due": "2026-12-11",
+        "packs": 430,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 56.5
+      },
+      {
+        "name": "Harvest Hollow Nut Co.",
+        "shipment": "cbe56f78-404e-4c9c-9dae-1df0fc329629",
+        "due": "2026-12-11",
+        "packs": 210,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 61.8
+      },
+      {
+        "name": "Prairie Crunch Snacks",
+        "shipment": "81b8b7b9-c823-4381-a91b-d9d44fc91f95",
+        "due": "2026-12-13",
+        "packs": 260,
+        "additional_ready": 17,
+        "overdue_days": 0,
+        "on_time_pct": 57.3
+      }
+    ],
+    "comparison": [
+      {
+        "strategy": "priority",
+        "ready": 133
+      },
+      {
+        "strategy": "same_day",
+        "ready": 129
+      },
+      {
+        "strategy": "most_orders",
+        "ready": 129
+      }
+    ]
+  },
+  "[\"next_lot\",{\"product\":\"PART001\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART001",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "179458b8-4e8d-4c9a-9d5d-e45fe68c8012",
+      "location": "LOC-WARE-001",
+      "expiry": "2028-01-14",
+      "quantity": 10,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART001\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART001",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "179458b8-4e8d-4c9a-9d5d-e45fe68c8012",
+      "location": "LOC-WARE-001",
+      "expiry": "2028-01-14",
+      "quantity": 10,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART002\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART002",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-09",
+      "quantity": 880,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART002\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART002",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "1c9129bd-4003-4e36-a232-46e49e7400e1",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-02",
+      "quantity": 1560,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART003\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART003",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "111f92ef-a269-4ef6-8e60-475015b0d418",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-11",
+      "quantity": 2960,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART003\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART003",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "111f92ef-a269-4ef6-8e60-475015b0d418",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-11",
+      "quantity": 2960,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART005\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART005",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "efc9a110-86dc-4a39-a477-10e2a92ae18d",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-09",
+      "quantity": 210,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART005\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART005",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "efc9a110-86dc-4a39-a477-10e2a92ae18d",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-09",
+      "quantity": 210,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART006\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART006",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-10",
+      "quantity": 250,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART006\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART006",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-10",
+      "quantity": 250,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART007\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART007",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-11",
+      "quantity": 1880,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART007\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART007",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-11",
+      "quantity": 1880,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART008\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART008",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "992db0b1-e51d-49d3-8538-01541d1e12ad",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-11",
+      "quantity": 60,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART008\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART008",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "992db0b1-e51d-49d3-8538-01541d1e12ad",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-11",
+      "quantity": 60,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART009\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART009",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "51ca52a8-a489-4d56-87fe-01083852c8cb",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-24",
+      "quantity": 300,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART009\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART009",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "51ca52a8-a489-4d56-87fe-01083852c8cb",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-24",
+      "quantity": 300,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART010\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-14\"}]": {
+    "today": "2026-12-14",
+    "product": "PART010",
+    "excluded_through": "2027-01-04",
+    "lot": {
+      "id": "b8f4f7f6-3bf0-4184-8025-ed74ba0b106d",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-21",
+      "quantity": 380,
+      "unit": "Each"
+    }
+  },
+  "[\"next_lot\",{\"product\":\"PART010\",\"location\":\"LOC-WARE-001\",\"today\":\"2026-12-11\"}]": {
+    "today": "2026-12-11",
+    "product": "PART010",
+    "excluded_through": "2027-01-01",
+    "lot": {
+      "id": "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+      "location": "LOC-WARE-001",
+      "expiry": "2027-01-03",
+      "quantity": 1804,
+      "unit": "Each"
+    }
+  }
+}

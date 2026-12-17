@@ -1,0 +1,440 @@
+import { parse } from "./commands.ts";
+import { friday, monday, MissingSample, site, type Warehouse } from "./sco.ts";
+import {
+  ShiftLog,
+  options,
+  outcomes,
+  tasks,
+  type Task,
+  type Context,
+  type Button,
+} from "./shift.ts";
+export type Icon = "call" | "lot" | "humidity" | "plan" | "log" | "info";
+type Row = { icon: Icon; title: string; detail: string; button?: Button };
+export type Card = {
+  title: string;
+  body?: string;
+  progress?: { ready: number; orders: number; blocked: number };
+  rows: Row[];
+  buttons?: Button[];
+  footer?: string;
+};
+export type Input = { text: string } | { action: string };
+const btn = (label: string, value: string): Button => ({ label, value });
+const brief = btn("Monday brief", "brief"),
+  log = btn("Shift log", "log"),
+  call = btn("Supplier calls", "calls"),
+  inspect = btn("Inspect", "humidity");
+const date = (s: string, year = false) =>
+  new Date(s).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: year ? "numeric" : undefined,
+    timeZone: "UTC",
+  });
+const help: Card = {
+  title: "Ask Sam",
+  body: "Use /sam followed by one of these questions. Only buttons change the shared shift log.",
+  rows: [
+    {
+      icon: "info",
+      title: "Monday brief",
+      detail: "Check committed orders and see the next three actions.",
+      button: brief,
+    },
+    {
+      icon: "lot",
+      title: "Which lot ships Monday?",
+      detail: "Try lot PART004 today or lot PART001 Monday.",
+      button: btn("View lot", "lot"),
+    },
+    {
+      icon: "call",
+      title: "Who should I call?",
+      detail: "Compare shipment impact with historical on-time rates.",
+      button: call,
+    },
+    {
+      icon: "humidity",
+      title: "Humidity",
+      detail: "Review open issues and claim the inspection.",
+      button: inspect,
+    },
+    {
+      icon: "plan",
+      title: "What if 20 packs arrive?",
+      detail: "Try +50 hold to exclude the first gingerbread lot.",
+      button: btn("+20 packs", "+20"),
+    },
+    {
+      icon: "log",
+      title: "Shift log",
+      detail: "Review ownership and record outcomes for your channel.",
+      button: log,
+    },
+  ],
+};
+function progress({ ready, orders, blocked }: NonNullable<Card["progress"]>) {
+  return { ready, orders, blocked };
+}
+export function assistant(
+  { sco, mode }: { sco: Warehouse; mode: string },
+  db: ShiftLog,
+) {
+  return async (ctx: Context, input: Input): Promise<Card> => {
+    const { scope, user } = ctx;
+    const last = (task: Task) => db.last(scope, task);
+    function status(task: Task) {
+      const e = last(task);
+      return !e || e.change === "release"
+        ? "Unclaimed"
+        : outcomes[e.change] + " · " + e.actor;
+    }
+    const buttons = (task: Task) => options(task, last(task), user);
+    function assumptions() {
+      const a = last("call")?.change;
+      const packs = a === "partial" ? 20 : a === "full" ? 50 : 0;
+      return { packs, hold: db.held(scope) };
+    }
+    function shift(notice = "") {
+      const { packs, hold } = assumptions();
+      const history = db.recent(scope);
+      const rows: Row[] = history.map((e) => ({
+        icon: e.task === "call" ? "call" : "humidity",
+        title: tasks[e.task] + " · " + outcomes[e.change],
+        detail: e.actor + " · " + e.at + " UTC",
+      }));
+      const actions = [
+        ...buttons("call"),
+        ...buttons("inspection"),
+        btn("Test shift plan", "forecast"),
+        brief,
+      ];
+      return {
+        title: "Shift log",
+        body: [
+          notice,
+          "Supplier call — " + status("call"),
+          "Dry storage — " + status("inspection"),
+          "Test shift plan assumes +" +
+            packs +
+            " packs" +
+            (hold ? " and a gingerbread hold" : "") +
+            ". SCO stays unchanged.",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        rows,
+        buttons: actions,
+      } satisfies Card;
+    }
+    async function answer(): Promise<Card> {
+      if ("action" in input && input.action.includes(":")) {
+        const ok = db.apply(ctx, input.action);
+        return shift(
+          ok
+            ? "Recorded for this channel."
+            : "No change. Check the latest owner and use a current button.",
+        );
+      }
+      const q =
+        "action" in input && input.action === "forecast"
+          ? { kind: "plan" as const, ...assumptions() }
+          : parse("text" in input ? input.text : input.action);
+      switch (q.kind) {
+        case "help":
+          return help;
+        case "log":
+          return shift();
+        case "brief": {
+          const [p, l, w] = await Promise.all([
+            sco.plan(),
+            sco.lot(),
+            sco.weather(),
+          ]);
+          const c = p.calls[0],
+            pick = l.lot;
+          const claimed = status("call") !== "Unclaimed";
+          const { hold, packs } = assumptions();
+          return {
+            title: "Monday dispatch",
+            progress: progress(p),
+            ...(hold || packs
+              ? {
+                  body: "Stock only. See the shift plan for recorded changes.",
+                  buttons: [btn("Test shift plan", "forecast"), log],
+                }
+              : {}),
+            rows: [
+              {
+                icon: "call",
+                title: c
+                  ? (claimed ? "Supplier · " : "Call ") + c.name
+                  : "No priority call",
+                detail: c
+                  ? p.gap +
+                    " candy cane packs short · " +
+                    c.packs +
+                    " in transit" +
+                    (claimed ? " · " + status("call") : "")
+                  : "No shipment improves readiness.",
+                button: c
+                  ? (buttons("call").find((b) => b.value.includes(":claim:")) ??
+                    log)
+                  : call,
+              },
+              hold
+                ? {
+                    icon: "lot",
+                    title: "Gingerbread hold · PART004",
+                    detail:
+                      "Check the shift log before picking the first Monday lot.",
+                    button: log,
+                  }
+                : {
+                    icon: "lot",
+                    title: pick
+                      ? "Pick gingerbread · PART004"
+                      : "No eligible gingerbread lot",
+                    detail: pick
+                      ? pick.quantity +
+                        " units · Expires " +
+                        date(pick.expiry, true)
+                      : "Check the shelf-life cutoff.",
+                    button: btn("View lot", "lot"),
+                  },
+              {
+                icon: "humidity",
+                title:
+                  status("inspection") !== "Unclaimed"
+                    ? "Dry storage · " + status("inspection")
+                    : w.high.length
+                      ? "Inspect dry storage"
+                      : "Humidity within range",
+                detail:
+                  w.peak.humidity +
+                  "% humidity on " +
+                  date(w.peak.day) +
+                  " · " +
+                  w.open.length +
+                  " open issues",
+                button: inspect,
+              },
+            ],
+          };
+        }
+        case "calls": {
+          const p = await sco.plan(),
+            c = p.calls[0];
+          return {
+            title: c ? "Call " + c.name + " first" : "No priority call",
+            body: c
+              ? "Ask whether " +
+                p.gap +
+                " usable candy cane packs can arrive by Monday, Dec 14. Shipment " +
+                c.shipment +
+                " is " +
+                c.overdue_days +
+                " days overdue.\nEach option starts from stock alone. The gains overlap.\n" +
+                status("call")
+              : "No outstanding shipment improves readiness.",
+            rows: p.calls.slice(0, 4).map((r) => ({
+              icon: "call",
+              title: r.name + " · +" + r.additional_ready + " orders",
+              detail:
+                r.packs +
+                " packs · Due " +
+                date(r.due) +
+                " · " +
+                (r.on_time_pct === null
+                  ? "No history"
+                  : r.on_time_pct + "% on time"),
+            })),
+            buttons: [
+              ...(c ? buttons("call") : []),
+              btn("Supplier KPI", "rates"),
+              log,
+            ],
+          };
+        }
+        case "rates":
+          return {
+            title: "Supplier performance",
+            body: "On-time receipts, lowest rate first. Call priority depends on orders at risk.",
+            rows: (await sco.suppliers()).map((s) => ({
+              icon: "call",
+              title: s.name,
+              detail:
+                s.percent +
+                "% on time · " +
+                s.on_time +
+                " of " +
+                s.received +
+                " receipts",
+            })),
+            buttons: [call, brief],
+          };
+        case "lot": {
+          const l = await sco.lot(q.product, q.friday ? friday : monday),
+            pick = l.lot;
+          if (q.product === "PART004" && !q.friday && assumptions().hold)
+            return {
+              title: "Gingerbread hold · PART004",
+              body: "The first Monday lot is flagged in this channel. Check with the inspection owner before picking. SCO stock is unchanged.",
+              rows: [],
+              buttons: [log, btn("Test shift plan", "forecast")],
+            };
+          return {
+            title:
+              (pick ? "Pick " : "No eligible lot for ") +
+              q.product +
+              " · " +
+              date(l.today),
+            body:
+              "Skip lots expiring through " +
+              date(l.excluded_through, true) +
+              ". A lot needs more than 21 days of shelf life on the ship date.",
+            rows: pick
+              ? [
+                  {
+                    icon: "lot",
+                    title:
+                      pick.quantity +
+                      " units · Expires " +
+                      date(pick.expiry, true),
+                    detail: "Lot " + pick.id,
+                  },
+                ]
+              : [],
+            buttons: [
+              btn(
+                q.friday ? "Check Monday" : "Check Friday",
+                "lot " + q.product + (q.friday ? " monday" : " friday"),
+              ),
+              brief,
+            ],
+          };
+        }
+        case "humidity": {
+          const w = await sco.weather();
+          return {
+            title: "Dry storage inspection",
+            body:
+              w.high.length +
+              " days above " +
+              w.threshold +
+              "% humidity · " +
+              w.open.length +
+              " open SCO issues\n" +
+              status("inspection") +
+              (db.held(scope)
+                ? "\nThe gingerbread hold stays active until the inspection passes."
+                : "") +
+              "\nRecord the check in this channel. SCO issues stay open.",
+            rows: w.high.map((d) => ({
+              icon: "humidity",
+              title: date(d.day) + " · " + d.humidity + "% humidity",
+              detail: w.open.includes(d.day)
+                ? "Open humidity issue"
+                : "No matching open issue",
+            })),
+            buttons: [...buttons("inspection"), log, brief],
+          };
+        }
+        case "plan": {
+          const lot = q.hold ? (await sco.lot()).lot : null;
+          if (q.hold && !lot)
+            return {
+              title: "No eligible lot to hold",
+              rows: [],
+              buttons: [brief],
+            };
+          const p = await sco.plan(q.packs, lot?.id);
+          const best = p.comparison.find((c) => c.strategy === "most_orders");
+          return {
+            title:
+              "Monday with +" + q.packs + " packs" + (lot ? " and a hold" : ""),
+            progress: progress(p),
+            body:
+              "Simulation only. Assumes usable candy cane packs arrive before packing." +
+              (!q.hold && db.held(scope)
+                ? " This comparison excludes the active shift hold."
+                : ""),
+            rows: [
+              {
+                icon: "plan",
+                title:
+                  p.additional_ready +
+                  " more orders ready · " +
+                  p.remaining_gap +
+                  " candy cane packs short",
+                detail:
+                  "Compared with stock alone" +
+                  (lot ? " under the same hold" : "") +
+                  ", by ship date and order ID.",
+              },
+              ...(lot
+                ? [
+                    {
+                      icon: "lot" as const,
+                      title:
+                        p.ready_without_hold -
+                        p.ready +
+                        " fewer ready with the hold",
+                      detail:
+                        "Excludes " +
+                        lot.quantity +
+                        " gingerbread units expiring " +
+                        date(lot.expiry, true) +
+                        ".",
+                    },
+                  ]
+                : []),
+              ...(best
+                ? [
+                    {
+                      icon: "info" as const,
+                      title:
+                        best.ready +
+                        " ready if prior allocations are protected",
+                      detail:
+                        "Keep stock-only orders, then maximize remaining complete orders.",
+                    },
+                  ]
+                : []),
+            ],
+            buttons: [
+              btn("+20 packs", "+20" + (lot ? " hold" : "")),
+              btn("+50 packs", "+50" + (lot ? " hold" : "")),
+              btn(
+                lot ? "Remove hold" : "Test a hold",
+                "+" + q.packs + (lot ? "" : " hold"),
+              ),
+              brief,
+            ],
+          };
+        }
+      }
+    }
+    try {
+      return {
+        ...(await answer()),
+        footer: mode + " · " + site + " · Dec 11 snapshot",
+      };
+    } catch (error) {
+      if (error instanceof MissingSample)
+        return {
+          title: "Outside the recorded snapshot",
+          body: "Replay supports PART001–PART010 and 0, 5, 6, 20, 50 or 63 packs. Connect SCO MCP for other quantities.",
+          rows: [],
+          buttons: [btn("+20 packs", "+20"), brief],
+        };
+      return {
+        title: "Unable to load this request",
+        body: "Check the SCO connection and shift log before retrying.",
+        rows: [],
+        buttons: [brief, log],
+      };
+    }
+  };
+}

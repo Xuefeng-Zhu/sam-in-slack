@@ -1,0 +1,32 @@
+{
+  "name": "sam-in-slack",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0"
+  },
+  "scripts": {
+    "start": "npm run build && node --env-file-if-exists=.env src/preview.ts",
+    "build": "tsc --noEmit && vite build web",
+    "slack": "node --env-file-if-exists=.env src/slack.ts",
+    "test": "node --test test/*.test.ts",
+    "capture": "node --env-file-if-exists=.env scripts/capture.ts",
+    "check:live": "node --env-file-if-exists=.env scripts/verify.ts"
+  },
+  "dependencies": {
+    "@slack/bolt": "^5.2.1",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

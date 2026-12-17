@@ -1,0 +1,75 @@
+# Sam in Slack
+
+## TL;DR
+
+Type `/sam` to see which supplier to call, which lot to pick and when to check dry storage. One teammate claims the call. Another flags a lot for inspection. **Test shift plan** combines their updates and shows how many orders the team can pack by Monday.
+
+Run `npm ci` and `npm start` with Node.js 24. Open [the interactive Slack preview](http://127.0.0.1:4178) to try both roles without credentials. For real Slack, use the [app manifest](manifest.json) and [Socket Mode setup](#run-in-slack). The preview starts with recorded SCO results. Slack queries SCO MCP by default.
+
+## Try a handoff in 90 seconds
+
+1. Open the preview. The **Monday dispatch** brief shows 117 of 140 committed orders ready from stock. The first call is Cocoa Ridge Chocolatiers. Its 440-pack shipment is two days overdue and the warehouse needs 50 usable candy cane packs.
+2. Click **Claim call**, then **Expect 50**. Select **Test shift plan**. All 140 orders are ready if those packs arrive in time.
+3. Use the Jordan Lee menu at the bottom of the sidebar to switch to **Riley Chen**. On a phone, open the menu at top left first. Riley sees Jordan's outcome and cannot change it.
+4. Select **Claim inspection**, then **Flag hold**. Select **Test shift plan** again. Only 133 orders are ready. The hold excludes 50 gingerbread units from a different component of the baskets. Seven orders need that stock.
+5. Ask **Which lot ships Monday?** Sam warns about the hold. Reopen the inspection and record **Passed** in the shift log to see the pick again. The reset icon starts a new preview session.
+
+The preview simulates a Slack interaction, including the people and message time. It displays one exchange at a time. A reload starts a new session. Its shift log is in memory and separate from the installed app. Both use the same [command parser](src/commands.ts), [decision logic](src/sam.ts) and [ownership rules](src/shift.ts).
+
+## Commands
+
+| Ask | What Sam checks |
+| --- | --- |
+| `/sam Which lot should I pick and who should I call?` | The Monday brief combines stock, supplier, lot and humidity data. |
+| `/sam lot PART004 today` | On the Dec 11 snapshot, the 93-unit lot expiring Jan 4 qualifies. Choose **Check Monday** to see the cutoff change. |
+| `/sam lot PART004 Monday` | On Dec 14, exactly 21 days remain on that lot. Pick the next one, 50 units expiring Jan 14, unless flagged. |
+| `/sam Who should I call?` | Rank inbound shipments by whole orders unblocked, then due date and shipment ID. Alternatives overlap. |
+| `/sam rates` | Compare on-time receipts. North Pole has the lowest rate at 55.6%. |
+| `/sam humidity` | Check the 89% peak and match high days to open humidity issues. Exactly 75% is normal. |
+| `/sam +20` | Simulate 20 extra usable candy cane packs. 127 orders are ready, up 10. |
+| `/sam +50 hold` | Test both changes without recording an outcome. |
+| `/sam log` | Read current owners and the last eight changes, or claim a task. |
+| `/sam help` | Show command examples and buttons. |
+
+Commands use deterministic phrase matching. English prompts in the table work without a model key. An unrecognized question opens help. The scenario is fixed to LOC-WARE-001 on Dec 11, 2026, planning for Dec 14. The stock brief always gives the baseline. **Test shift plan** reads the latest two outcomes. An unresolved call or **No ETA** contributes zero packs. A recorded hold excludes the first Monday PART004 lot in the simulation. Reopening a call resets expected packs. A hold survives inspection reassignment until the owner records **Passed**.
+
+## Run in Slack
+
+1. Use Node.js 24 and run `npm ci` from the project root. Choose a Slack test workspace where you can install apps and where `/sam` is available.
+2. At [Slack apps](https://api.slack.com/apps), create an app **From a manifest**, choose that workspace and paste [manifest.json](manifest.json) as JSON. Review and create it. The bot requests only the `commands` scope. Socket Mode and interactivity are enabled. See [Slack's manifest reference](https://docs.slack.dev/reference/app-manifest/).
+3. Under **Basic Information → App-Level Tokens**, create a token with `connections:write`. Under **OAuth & Permissions**, install to the workspace and obtain the bot token. See [Slack's Socket Mode guide](https://docs.slack.dev/tools/bolt-js/concepts/socket-mode/).
+4. Copy `.env.example` to `.env` if it does not exist. Set `SLACK_APP_TOKEN` to the app-level token and `SLACK_BOT_TOKEN` to the bot token. Keep both private. Leave `SCO_URL` unset for the public CrunchCo demo.
+5. Run `npm run slack` and leave it running. Enter `/sam brief` in a channel. Have another person use `/sam log` in the same channel. No inbound URL or tunnel is required.
+
+[Slack replies](https://docs.slack.dev/interactivity/implementing-slash-commands/) are ephemeral. Anyone able to use the command in that channel can retrieve its shift log, including the actor's Slack ID, outcome and UTC time. Only the owner may record, reopen or release a task. To hand off a completed task, reopen it and release it. Each button includes its task revision. A stale claim cannot overwrite someone else's work. Re-run `/sam log` to refresh a private view.
+
+The Slack process stores events in `.runtime/shift.sqlite`, scoped by workspace and channel. Run a single instance with persistent local storage for this fixed contest shift. The log retains events until the database is removed. Sam never contacts suppliers, posts public messages, changes stock or closes SCO issues. A hold is a coordination flag. Confirm physical inventory and inspection results separately.
+
+## Where the numbers come from
+
+This app depends on [SCO MCP 1.2.0](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b) for the warehouse calculations, native SCO KPIs, forecast integration, issue creation and [DeepSee dashboard](https://sco-mcp.developer.iris-cloud.app/rush/deepsee.png). The new application implements the Slack interaction, two-person ownership, event history, hold-aware picking and combined handoff workflow. The backend remains a separate project.
+
+- **Preview with recorded data** — `npm start` reads [35 projected tool results](data/snapshot.json) captured from the [public warehouse demo](https://sco-mcp.developer.iris-cloud.app/rush/). Replay covers PART001–PART010, Friday and Monday, and 0, 5, 6, 20, 50 or 63 extra packs with or without a hold. Other combinations show a limitation. It never invents quantities.
+- **Preview with live queries** — run `SCO_URL=https://sco-mcp.developer.iris-cloud.app/rush/mcp npm start`. The service still represents the contest snapshot. Only fixed tool names and validated scenario parameters leave the app. Raw questions, user IDs and channel IDs stay out of SCO. Service errors are visible and never trigger a silent fallback.
+- **Local SCO Community Edition** — on a disposable x86-64 Linux host with Node 24, Docker Compose v2, Git, Bash, curl, sha256sum, sudo and free loopback ports 52773 and 8000, run `npm ci` then `./scripts/setup-sco.sh`. The script clones the pinned backend and invokes its setup. It changes ownership of the local database directory, starts SCO Community 2026.1-1.7.3, unexpires starter accounts in that container, imports the [contest dataset](https://github.com/isc-chlangle/sc-developer-contest-setup), builds the cubes and loads simulated weather. Keep starter credentials on an isolated host. Set `SCO_URL=http://127.0.0.1:52773/rush/mcp` and `SCO_PASSWORD=SYS` in the local environment for either app. Stop with `docker compose -p samdispatch -f .runtime/sco-mcp/compose.yaml down`. The script is optional when using the public backend.
+
+The [SCO client](src/sco.ts) calls five read-only JSON-RPC tools on the stateless IRIS endpoint. They are `simulate_replenishment`, `next_lot`, `supplier_on_time`, `humidity_risk` and `list_issues`. It validates returned fields and drops order lists and raw issue descriptions. It expects the organizer's fixed snapshot and simulated warehouse feed.
+
+## Verification
+
+- `npm test` exercises a simulated Bolt receiver, private responses, stale buttons, persistence, simultaneous claims, team isolation, holds, date boundaries and invalid data.
+- `npm run build` type-checks the project and builds the preview.
+- `npm run check:live` checks five tools against the public demo or the configured SCO endpoint.
+- `npm run capture` replaces the recorded dataset with a new projection from the public demo. Review the diff before distributing.
+
+The preview is loopback-only. Do not expose it as a hosted Slack receiver. Its identity switcher is for demonstration.
+
+## Bonus Table
+
+| Capability | Evidence | Scope |
+| --- | --- | --- |
+| Slack integration | [Bolt adapter](src/bolt.ts), [manifest](manifest.json), [receiver test](test/bolt.test.ts) | Original application |
+| Interactive shift coordination | [SQLite ownership log](src/shift.ts), [combined scenarios](src/sam.ts) | Original application |
+| SCO Community, Docker, native BI, Issue Management and Data Integration | [Pinned setup](scripts/setup-sco.sh), [upstream implementation](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b/src/Rush) | Existing dependency |
+
+No bonus points are assumed for reuse. See the [organizer's requirements](https://community.intersystems.com/post/intersystems-programming-contest-holiday-rush-supply-chain).

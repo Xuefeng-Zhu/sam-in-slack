@@ -1,0 +1,25 @@
+{
+  "display_information": {
+    "name": "Sam in Slack",
+    "description": "Plan Monday picks, coordinate supplier calls and track dry storage checks at CrunchCo.",
+    "background_color": "#381635"
+  },
+  "features": {
+    "bot_user": { "display_name": "Sam", "always_online": false },
+    "slash_commands": [
+      {
+        "command": "/sam",
+        "description": "Get a dispatch brief or check the warehouse shift log",
+        "usage_hint": "[brief | lot PART004 | calls | humidity | +20 | log | help]",
+        "should_escape": true
+      }
+    ]
+  },
+  "oauth_config": { "scopes": { "bot": ["commands"] } },
+  "settings": {
+    "interactivity": { "is_enabled": true },
+    "socket_mode_enabled": true,
+    "org_deploy_enabled": false,
+    "token_rotation_enabled": false
+  }
+}
