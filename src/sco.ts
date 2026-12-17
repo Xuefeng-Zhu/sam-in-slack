@@ -63,10 +63,13 @@ const forecast = z.object({
   forecast: z.array(z.object({ location: id, day: date, humidity: pct })),
 });
 const issues = z.object({
+  local: z.boolean().optional(),
   today: snapshot,
   issues: z.array(
     z.object({
       location: id,
+      id: id.optional(),
+      can_close: z.boolean().optional(),
       category: name,
       description: z.string().transform((d) => d.slice(0, 10)),
     }),
@@ -179,13 +182,33 @@ export function warehouse(send: Transport, record?: Record<string, unknown>) {
         .filter((d) => d.location === site)
         .sort((a, b) => b.humidity - a.humidity);
       const high = days.filter((d) => d.humidity > f.threshold);
-      const open = i.issues
-        .filter((r) => r.category === "Humidity" && r.location === site)
-        .map((r) => r.description);
+      const matching = i.issues.filter(
+        (r) =>
+          r.category === "Humidity" &&
+          r.location === site &&
+          date.safeParse(r.description).success,
+      );
+      const open = matching.map((r) => r.description);
+      const risks = matching.filter((r) =>
+        high.some((d) => d.day === r.description),
+      );
+      const closable = risks.flatMap((r) =>
+        i.local && r.can_close && r.id
+          ? [{ id: r.id, day: r.description }]
+          : [],
+      );
+      const riskKeys = risks.map((r) => r.id ?? r.description);
       const kpi = f.high_days.find((r) => r.label === site)?.value;
       if (!days.length || kpi !== high.length)
         throw Error("Forecast and KPI disagree");
-      return { high, peak: days[0], threshold: f.threshold, open };
+      return {
+        high,
+        peak: days[0],
+        threshold: f.threshold,
+        open,
+        closable,
+        riskKeys,
+      };
     },
     async suppliers() {
       return (await read("supplier_on_time")).suppliers;

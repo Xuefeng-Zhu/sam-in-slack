@@ -1,7 +1,11 @@
+import { inspections, type InspectionTarget } from "./inspection.ts";
+import { overdue, humidityAlert } from "./alerts.ts";
 import { parse } from "./commands.ts";
 import { friday, monday, MissingSample, site, type Warehouse } from "./sco.ts";
 import {
   ShiftLog,
+  activeMinutes,
+  timeoutMinutes,
   options,
   outcomes,
   tasks,
@@ -61,6 +65,12 @@ const help: Card = {
       button: inspect,
     },
     {
+      icon: "info",
+      title: "Dispatch alerts",
+      detail: "Check open humidity risks and overdue work.",
+      button: btn("View alerts", "alerts"),
+    },
+    {
       icon: "plan",
       title: "What if 20 packs arrive?",
       detail: "Try +50 hold to exclude the first gingerbread lot.",
@@ -80,17 +90,25 @@ function progress({ ready, orders, blocked }: NonNullable<Card["progress"]>) {
 export function assistant(
   { sco, mode }: { sco: Warehouse; mode: string },
   db: ShiftLog,
+  target?: InspectionTarget,
 ) {
+  const inspection = inspections(db, sco, target);
   return async (ctx: Context, input: Input): Promise<Card> => {
     const { scope, user } = ctx;
     const last = (task: Task) => db.last(scope, task);
     function status(task: Task) {
       const e = last(task);
+      const elapsed = activeMinutes(e, db.now());
       return !e || e.change === "release"
         ? "Unclaimed"
-        : outcomes[e.change] + " · " + e.actor;
+        : outcomes[e.change] +
+            " · " +
+            e.actor +
+            (elapsed !== null && elapsed >= timeoutMinutes
+              ? " · overdue (" + elapsed + " min)"
+              : "");
     }
-    const buttons = (task: Task) => options(task, last(task), user);
+    const buttons = (task: Task) => options(task, last(task), user, db.now());
     function assumptions() {
       const a = last("call")?.change;
       const packs = a === "partial" ? 20 : a === "full" ? 50 : 0;
@@ -104,7 +122,16 @@ export function assistant(
         title: tasks[e.task] + " · " + outcomes[e.change],
         detail: e.actor + " · " + e.at + " UTC",
       }));
+      const check = last("inspection");
+      const canReview =
+        inspection.enabled(ctx) &&
+        check?.change === "clear" &&
+        check.actor === user;
+      const receipt = check && db.closure(scope, check.revision);
       const actions = [
+        ...(canReview && !receipt
+          ? [btn("Review SCO issues", "humidity")]
+          : []),
         ...buttons("call"),
         ...buttons("inspection"),
         btn("Test shift plan", "forecast"),
@@ -116,11 +143,21 @@ export function assistant(
           notice,
           "Supplier call — " + status("call"),
           "Dry storage — " + status("inspection"),
+          receipt
+            ? (target?.simulated ? "Simulated issue " : "SCO issue ") +
+              receipt.day +
+              " · " +
+              receipt.status
+            : canReview
+              ? target?.simulated
+                ? "Review a matching issue to simulate closure."
+                : "Choose a matching issue to review before closing it in SCO."
+              : "",
           "Test shift plan assumes +" +
             packs +
             " packs" +
             (hold ? " and a gingerbread hold" : "") +
-            ". SCO stays unchanged.",
+            ". This plan leaves stock unchanged.",
         ]
           .filter(Boolean)
           .join("\n"),
@@ -129,6 +166,8 @@ export function assistant(
       } satisfies Card;
     }
     async function answer(): Promise<Card> {
+      if ("action" in input && /^(review|close):/.test(input.action))
+        return inspection.run(ctx, input.action);
       if ("action" in input && input.action.includes(":")) {
         const ok = db.apply(ctx, input.action);
         return shift(
@@ -315,8 +354,33 @@ export function assistant(
             ],
           };
         }
+        case "alerts": {
+          const w = await sco.weather();
+          const notices = (["call", "inspection"] as const).flatMap((task) => {
+            const n = overdue(db, scope, task);
+            return n
+              ? [
+                  {
+                    icon: "log" as const,
+                    title: n.card.title,
+                    detail: n.card.body,
+                  },
+                ]
+              : [];
+          });
+          const rows = [...notices, ...humidityAlert(w).rows];
+          return {
+            title: "Dispatch alerts",
+            body: rows.length
+              ? "Claims get a reminder after 30 minutes. Teammates can take over after 60 minutes."
+              : "No open humidity risks or overdue work.",
+            rows,
+            buttons: [inspect, log, brief],
+          };
+        }
         case "humidity": {
           const w = await sco.weather();
+          const check = last("inspection");
           return {
             title: "Dry storage inspection",
             body:
@@ -330,14 +394,25 @@ export function assistant(
               (db.held(scope)
                 ? "\nThe gingerbread hold stays active until the inspection passes."
                 : "") +
-              "\nRecord the check in this channel. SCO issues stay open.",
-            rows: w.high.map((d) => ({
-              icon: "humidity",
-              title: date(d.day) + " · " + d.humidity + "% humidity",
-              detail: w.open.includes(d.day)
-                ? "Open humidity issue"
-                : "No matching open issue",
-            })),
+              (check && db.closure(scope, check.revision)
+                ? "\nSee the shift log for this inspection’s closure status."
+                : inspection.enabled(ctx)
+                  ? "\nAfter passing the inspection, review one matching issue for closure."
+                  : "\nRecord the check in this channel. SCO issues stay open."),
+            rows: w.high.map((d) => {
+              const issues = w.closable.filter((issue) => issue.day === d.day);
+              return {
+                button:
+                  issues.length === 1
+                    ? inspection.review(ctx, issues[0])
+                    : undefined,
+                icon: "humidity",
+                title: date(d.day) + " · " + d.humidity + "% humidity",
+                detail: w.open.includes(d.day)
+                  ? "Open humidity issue"
+                  : "No matching open issue",
+              };
+            }),
             buttons: [...buttons("inspection"), log, brief],
           };
         }

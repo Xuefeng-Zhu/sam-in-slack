@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Bell,
   Box,
   Calendar,
   ChevronDown,
@@ -32,6 +33,7 @@ const shortcuts = [
   { label: "Pick a lot", icon: Box },
   { label: "Supplier calls", icon: Phone },
   { label: "Humidity", icon: Droplet },
+  { label: "Dispatch alerts", icon: Bell, query: "alerts" },
   { label: "What if…", icon: FlaskConical, query: "What if 20 packs arrive?" },
 ];
 const prompts = [

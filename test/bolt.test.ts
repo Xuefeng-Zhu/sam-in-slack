@@ -99,4 +99,14 @@ test("Bolt processes a slash command and button action through a fake receiver, 
   assert.match(replies[1].text, /Claimed · U001/);
   await app.processEvent({ body, ack });
   assert.match(replies[2].text, /No change/);
+  await app.processEvent({
+    body: {
+      ...body,
+      actions: [{ type: "button", action_id: "notice_sam_0", value: "log" }],
+    },
+    ack,
+  });
+  assert.equal(replies[3].response_type, "ephemeral");
+  assert.equal(replies[3].replace_original, false);
+  assert.match(replies[3].text, /Claimed · U001/);
 });

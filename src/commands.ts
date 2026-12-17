@@ -1,5 +1,8 @@
 export type Query =
-  | { kind: "brief" | "calls" | "rates" | "humidity" | "log" | "help" }
+  | {
+      kind:
+        "brief" | "calls" | "rates" | "humidity" | "log" | "alerts" | "help";
+    }
   | { kind: "lot"; product: string; friday: boolean }
   | { kind: "plan"; packs: number; hold: boolean };
 export function parse(text: string): Query {
@@ -17,6 +20,7 @@ export function parse(text: string): Query {
     )
   )
     return { kind: "brief" };
+  if (/^(alerts|notifications)$/.test(q)) return { kind: "alerts" };
   if (/^(log|shift log|handoff|shift)$/.test(q)) return { kind: "log" };
   if (
     /\b(kpi|rate|rates|on time|on-time|late most|performance|often|worst)\b/.test(

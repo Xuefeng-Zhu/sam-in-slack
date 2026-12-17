@@ -1,13 +1,12 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import { assistant } from "./sam.ts";
-import { ShiftLog } from "./shift.ts";
+import { previewSession } from "./simulation.ts";
 import { source } from "./sco.ts";
 
 const port = Number(process.env.PORT || 4178);
 const data = source();
-const ask = assistant(data, new ShiftLog());
+const sessions = new Map<string, ReturnType<typeof previewSession>>();
 const context = z.object({
   session: z.uuid(),
   user: z.enum(["Jordan Lee", "Riley Chen"]),
@@ -15,7 +14,7 @@ const context = z.object({
 const request = context.extend({
   input: z.union([
     z.object({ text: z.string().max(250) }),
-    z.object({ action: z.string().max(100) }),
+    z.object({ action: z.string().max(160) }),
   ]),
 });
 const types: Record<string, string> = {
@@ -50,7 +49,17 @@ createServer(async (req, res) => {
         if (body.length > 2048) return res.writeHead(413).end();
       }
       const { session, user, input } = request.parse(JSON.parse(body));
-      const card = await ask({ user, scope: "preview/" + session }, input);
+      let ask = sessions.get(session);
+      if (!ask) {
+        if (sessions.size >= 32) {
+          const oldest = sessions.keys().next().value!;
+          sessions.get(oldest)?.close();
+          sessions.delete(oldest);
+        }
+        ask = previewSession(data);
+        sessions.set(session, ask);
+      }
+      const card = await ask.run(user, input);
       res
         .writeHead(200, { "Content-Type": "application/json" })
         .end(JSON.stringify(card));

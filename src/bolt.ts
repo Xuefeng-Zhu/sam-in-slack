@@ -58,6 +58,22 @@ export function message(card: Card, replace = false) {
     blocks,
   };
 }
+// A shared message is never replaced with one person's private response.
+export function announcement(card: Card) {
+  const { text, blocks } = message(card);
+  for (const block of blocks) {
+    const elements =
+      block.type === "actions"
+        ? block.elements
+        : block.type === "section"
+          ? [block.accessory]
+          : [];
+    for (const element of elements)
+      if (element?.type === "button")
+        element.action_id = "notice_" + element.action_id;
+  }
+  return { text, blocks, unfurl_links: false, unfurl_media: false };
+}
 export function register(app: App, ask: ReturnType<typeof assistant>) {
   app.command("/sam", async ({ command, ack, respond }) => {
     await ack();
@@ -67,20 +83,28 @@ export function register(app: App, ask: ReturnType<typeof assistant>) {
     };
     await respond(message(await ask(ctx, { text: command.text })));
   });
-  app.action(/^sam_\d+$/, async ({ body, action, ack, respond }) => {
-    await ack();
-    if (
-      body.type !== "block_actions" ||
-      action.type !== "button" ||
-      !action.value ||
-      !body.channel ||
-      !body.team
-    )
-      return;
-    const ctx = {
-      scope: body.team.id + "/" + body.channel.id,
-      user: body.user.id,
-    };
-    await respond(message(await ask(ctx, { action: action.value }), true));
-  });
+  app.action(
+    /^(?:notice_)?sam_\d+$/,
+    async ({ body, action, ack, respond }) => {
+      await ack();
+      if (
+        body.type !== "block_actions" ||
+        action.type !== "button" ||
+        !action.value ||
+        !body.channel ||
+        !body.team
+      )
+        return;
+      const ctx = {
+        scope: body.team.id + "/" + body.channel.id,
+        user: body.user.id,
+      };
+      await respond(
+        message(
+          await ask(ctx, { action: action.value }),
+          "action_id" in action && !action.action_id.startsWith("notice_"),
+        ),
+      );
+    },
+  );
 }

@@ -4,7 +4,7 @@
 
 Type `/sam` to see which supplier to call, which lot to pick and when to check dry storage. One teammate claims the call. Another flags a lot for inspection. **Test shift plan** combines their updates and shows how many orders the team can pack by Monday.
 
-Run `npm ci` and `npm start` with Node.js 24. Open [the interactive Slack preview](http://127.0.0.1:4178) to try both roles without credentials. For real Slack, use the [app manifest](manifest.json) and [Socket Mode setup](#run-in-slack). The preview starts with recorded SCO results. Slack queries SCO MCP by default.
+Run `npm ci` and `npm start` with Node.js 24. Open [the interactive Slack preview](http://127.0.0.1:4178) to try both roles without credentials. For real Slack, use the [app manifest](manifest.json) and [Socket Mode setup](#run-in-slack). The preview starts with recorded SCO results. Slack queries SCO MCP by default. Scheduled posts and local SCO issue closure are separate opt-ins.
 
 ## Try a handoff in 90 seconds
 
@@ -16,6 +16,10 @@ Run `npm ci` and `npm start` with Node.js 24. Open [the interactive Slack previe
 
 The preview simulates a Slack interaction, including the people and message time. It displays one exchange at a time. A reload starts a new session. Its shift log is in memory and separate from the installed app. Both use the same [command parser](src/commands.ts), [decision logic](src/sam.ts) and [ownership rules](src/shift.ts).
 
+### Try an overdue inspection
+
+Start fresh, then choose **Inspect → Claim inspection → Dispatch alerts**. Click **Advance 30 min** once for a reminder and again to request backup. Switch to Riley Chen, then select **Take over inspection → Passed → Review SCO issues**. On Dec 14, choose **Review closure → Simulate closure → Check humidity**. Open issues drop from three to two. All three high-humidity days remain in the forecast. This simulation stays in the preview, even when it reads live data.
+
 ## Commands
 
 | Ask | What Sam checks |
@@ -26,6 +30,7 @@ The preview simulates a Slack interaction, including the people and message time
 | `/sam Who should I call?` | Rank inbound shipments by whole orders unblocked, then due date and shipment ID. Alternatives overlap. |
 | `/sam rates` | Compare on-time receipts. North Pole has the lowest rate at 55.6%. |
 | `/sam humidity` | Check the 89% peak and match high days to open humidity issues. Exactly 75% is normal. |
+| `/sam alerts` | Privately check open humidity risks, reminders and overdue tasks without enabling notifications. |
 | `/sam +20` | Simulate 20 extra usable candy cane packs. 127 orders are ready, up 10. |
 | `/sam +50 hold` | Test both changes without recording an outcome. |
 | `/sam log` | Read current owners and the last eight changes, or claim a task. |
@@ -43,7 +48,21 @@ Commands use deterministic phrase matching. English prompts in the table work wi
 
 [Slack replies](https://docs.slack.dev/interactivity/implementing-slash-commands/) are ephemeral. Anyone able to use the command in that channel can retrieve its shift log, including the actor's Slack ID, outcome and UTC time. Only the owner may record, reopen or release a task. To hand off a completed task, reopen it and release it. Each button includes its task revision. A stale claim cannot overwrite someone else's work. Re-run `/sam log` to refresh a private view.
 
-The Slack process stores events in `.runtime/shift.sqlite`, scoped by workspace and channel. Run a single instance with persistent local storage for this fixed contest shift. The log retains events until the database is removed. Sam never contacts suppliers, posts public messages, changes stock or closes SCO issues. A hold is a coordination flag. Confirm physical inventory and inspection results separately.
+The Slack process stores events, delivery keys and closure attempts in `.runtime/shift.sqlite`, scoped by workspace and channel. Run a single instance with persistent local storage for this fixed contest shift. The log retains events until the database is removed. An unfinished task can be taken over by a teammate after 60 minutes. The previous owner then loses control. Sam never contacts suppliers or changes stock. A hold is a coordination flag. Confirm physical inventory and inspection results separately.
+
+### Optional Slack notifications
+
+1. In **OAuth & Permissions → Bot Token Scopes**, add [`chat:write`](https://docs.slack.dev/reference/methods/chat.postMessage/) and reinstall in your test workspace. Update the bot token in `.env` if it changes. Invite Sam to the target channel. The app needs no history access.
+2. Set `SAM_NOTIFY_SCOPE` to the exact workspace and conversation IDs separated by a slash, for example `T0123456789/C0123456789`. A DM must use the existing conversation ID with Sam. Everyone in that conversation can see the posts, including task owners' Slack IDs. Button responses are private.
+3. Set `SAM_TIME_ZONE` and `SAM_BRIEF_TIME` if needed. Defaults are `America/New_York` and `08:00` in 24-hour time. Restart the listener. To disable posts, unset `SAM_NOTIFY_SCOPE` and restart.
+
+Sam checks at startup and every five minutes while running. The daily brief uses the real clock with a catch-up window of up to an hour on the same date. The warehouse data still represents Dec 11. Open issues above the threshold can trigger an immediate alert on startup. New issue IDs trigger another alert with the current risks. Sam reminds the channel after 30 minutes of unresolved work and asks for backup at 60 minutes. Claiming, reopening or taking over starts a new timer. Resolving or releasing stops it. SQLite suppresses repeat posts after restart. Failed sends can retry on the next poll, so a lost Slack acknowledgement can cause a duplicate.
+
+### Optional closure of local SCO issues
+
+Use the isolated local SCO installation below. Set the loopback `SCO_URL`, `SCO_PASSWORD`, one `SAM_WRITE_SCOPE` in the same workspace/conversation format and a comma-separated `SAM_INSPECTORS` list of Slack user IDs. Restart Sam. The public demo is read-only. This feature works independently of scheduled posts.
+
+An authorized owner records **Passed**, selects **Review SCO issues** and reviews a single matching open humidity issue at the warehouse. **Close SCO issue** sends the reviewed ID and note to the local [closure endpoint](src/inspection.ts) using the SCO service account. The note includes the date, site, Slack user ID and inspection revision. Sam rechecks eligibility and records the attempt before posting. One passed inspection can close one issue. If confirmation is missing, verify the issue in SCO before reopening and recording another inspection. Sam never automatically resends a closure.
 
 ## Where the numbers come from
 
@@ -57,7 +76,7 @@ The [SCO client](src/sco.ts) calls five read-only JSON-RPC tools on the stateles
 
 ## Verification
 
-- `npm test` exercises a simulated Bolt receiver, private responses, stale buttons, persistence, simultaneous claims, team isolation, holds, date boundaries and invalid data.
+- `npm test` exercises a simulated Bolt receiver, private responses, stale buttons, persistence, simultaneous claims, team isolation, holds, date boundaries, scheduler restarts, takeovers and mocked closure receipts.
 - `npm run build` type-checks the project and builds the preview.
 - `npm run check:live` checks five tools against the public demo or the configured SCO endpoint.
 - `npm run capture` replaces the recorded dataset with a new projection from the public demo. Review the diff before distributing.

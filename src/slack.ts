@@ -1,6 +1,8 @@
 import bolt from "@slack/bolt";
 import { mkdirSync } from "node:fs";
-import { register } from "./bolt.ts";
+import { notificationTarget, notifier } from "./alerts.ts";
+import { inspectionTarget } from "./inspection.ts";
+import { register, announcement } from "./bolt.ts";
 import { assistant } from "./sam.ts";
 import { source, demo } from "./sco.ts";
 import { ShiftLog } from "./shift.ts";
@@ -21,7 +23,17 @@ const app = new bolt.App({
   logLevel: bolt.LogLevel.ERROR,
 });
 const data = source(process.env.SCO_URL || demo);
-register(app, assistant(data, new ShiftLog(".runtime/shift.sqlite")));
+const db = new ShiftLog(".runtime/shift.sqlite");
+const schedule = notificationTarget(process.env);
+const writes = inspectionTarget(process.env);
+const ask = assistant(data, db, writes);
+register(app, ask);
+if (schedule || writes) {
+  const { team_id } = await app.client.auth.test();
+  for (const cfg of [schedule, writes])
+    if (cfg && cfg.scope.split("/")[0] !== team_id)
+      throw Error("Configured workspace does not match the Slack bot");
+}
 app.error(async () => {
   console.error(
     "Slack request failed. Check connectivity and app configuration.",
@@ -29,3 +41,22 @@ app.error(async () => {
 });
 await app.start();
 console.log("Sam is listening for /sam via Socket Mode.");
+
+if (schedule) {
+  const channel = schedule.scope.split("/")[1];
+  const poll = notifier(schedule, db, data.sco, ask, async (card) => {
+    const result = await app.client.chat.postMessage({
+      channel,
+      ...announcement(card),
+    });
+    if (!result.ok) throw Error("Slack rejected the notification");
+  });
+  const tick = () => void poll().catch((error) => console.error(error.message));
+  setInterval(tick, 5 * 60000).unref();
+  tick();
+  console.log(
+    "Dispatch notifications enabled at",
+    schedule.time,
+    schedule.timeZone,
+  );
+}
