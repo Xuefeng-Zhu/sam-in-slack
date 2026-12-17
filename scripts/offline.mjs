@@ -7,12 +7,14 @@ const image = async (name, mime) =>
   mime +
   ";base64," +
   (await readFile("web/public/" + name)).toString("base64");
+const samIcon = await image("parcel.svg", "svg+xml");
 const result = await build({
   configFile: false,
   mode: "offline",
   envDir: false,
   publicDir: false,
   define: {
+    "import.meta.env.VITE_SAM_ICON": JSON.stringify(samIcon),
     "import.meta.env.VITE_WAREHOUSE_ART": JSON.stringify(
       await image("warehouse.png", "png"),
     ),
@@ -53,10 +55,7 @@ const output = (await readFile("web/index.html", "utf8"))
       notices.join("\n\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
       "</pre></template></body>",
   )
-  .replace(
-    'href="/parcel.svg"',
-    'href="' + (await image("parcel.svg", "svg+xml")) + '"',
-  )
+  .replace('href="/parcel.svg"', 'href="' + samIcon + '"')
   .replace(
     "</head>",
     () =>
@@ -73,6 +72,7 @@ assert.doesNotMatch(
   output,
   /xox[baprs]-|xapp-|SLACK_BOT_TOKEN|SCO_PASSWORD|\/rush\/api\/close_issue|\/ask["']/,
 );
+assert.equal(output.split(samIcon).length, 3, "Embed the favicon and avatar");
 await mkdir("outputs", { recursive: true });
 await writeFile("outputs/Sam-in-Slack.html", output);
 console.log("Open outputs/Sam-in-Slack.html directly in a browser.");

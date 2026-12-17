@@ -29,6 +29,7 @@ import type { Button } from "../src/shift.ts";
 import "./style.css";
 
 const offline = import.meta.env.MODE === "offline";
+const samIcon = import.meta.env.VITE_SAM_ICON || "/parcel.svg";
 const warehouseArt = import.meta.env.VITE_WAREHOUSE_ART || "/warehouse.png";
 const users = ["Jordan Lee", "Riley Chen"];
 const shortcuts = [
@@ -338,9 +339,7 @@ function App() {
             </div>
           </div>
           <div className="message">
-            <span className="avatar sam">
-              <Package />
-            </span>
+            <img className="avatar sam" src={samIcon} alt="" />
             <div className="answer">
               <div className="sender">
                 Sam<span className="app">APP</span>

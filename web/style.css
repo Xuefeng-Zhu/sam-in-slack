@@ -329,13 +329,7 @@ label {
   color: var(--blue);
 }
 .sam {
-  background: #ffb654;
-  color: #241602;
-}
-.sam svg {
-  width: 1.53em;
-  height: 1.53em;
-  stroke-width: 1.7;
+  background: var(--plum);
 }
 .app {
   background: #e8e7ea;
