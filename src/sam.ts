@@ -1,3 +1,4 @@
+import { rank, recorded, type Feed } from "./callbacks.ts";
 import { inspections, type InspectionTarget } from "./inspection.ts";
 import { overdue, humidityAlert } from "./alerts.ts";
 import { parse } from "./commands.ts";
@@ -29,6 +30,7 @@ const brief = btn("Monday brief", "brief"),
   dashboard = btn("Shift dashboard", "dashboard"),
   log = btn("Shift log", "log"),
   call = btn("Supplier calls", "calls"),
+  followup = btn("Follow-up", "followup"),
   inspect = btn("Inspect", "humidity");
 const date = (s: string, year = false) =>
   new Date(s).toLocaleDateString("en-US", {
@@ -66,6 +68,12 @@ const help: Card = {
       button: call,
     },
     {
+      icon: "call",
+      title: "Supplier follow-up",
+      detail: "Find a backup by comparing responses within 30 minutes.",
+      button: followup,
+    },
+    {
       icon: "humidity",
       title: "Humidity",
       detail: "Review open issues and claim the inspection.",
@@ -95,7 +103,11 @@ function progress({ ready, orders, blocked }: NonNullable<Card["progress"]>) {
   return { ready, orders, blocked };
 }
 export function assistant(
-  { sco, mode }: { sco: Warehouse; mode: string },
+  {
+    sco,
+    mode,
+    callbacks = recorded,
+  }: { sco: Warehouse; mode: string; callbacks?: Feed },
   db: ShiftState,
   target?: InspectionTarget,
 ) {
@@ -384,9 +396,76 @@ export function assistant(
             })),
             buttons: [
               ...(c ? buttons("call") : []),
+              followup,
               btn("Supplier KPI", "rates"),
               log,
             ],
+          };
+        }
+        case "followup": {
+          const p = await sco.plan();
+          const first = p.calls[0];
+          const ranked = rank(p.calls, callbacks);
+          const backup = ranked.find((r) => r.name !== first?.name);
+          const history = ranked.find((r) => r.name === first?.name);
+          const lastCall = last("call");
+          const wait = activeMinutes(lastCall, db.now());
+          const { packs, hold } = assumptions();
+          const escalate =
+            lastCall?.change === "waiting" || (wait !== null && wait >= 30);
+          const remaining = Math.max(0, p.gap - packs);
+          const next = !first
+            ? "No supplier call needed"
+            : !remaining
+              ? "Verify the promised delivery"
+              : !backup
+                ? "Check the shift log"
+                : escalate || packs > 0
+                  ? "Try " + backup.name
+                  : "Backup · " + backup.name;
+          const detail = !first
+            ? "No inbound shipment improves the plan."
+            : !remaining
+              ? "The full quantity is promised. Confirm receipt before counting it as stock."
+              : !backup
+                ? "No backup has matching callback records."
+                : (escalate || packs > 0
+                    ? "Ask for " + remaining + " usable packs. "
+                    : "Call " +
+                      first.name +
+                      " first. If there is no ETA after 30 minutes, try " +
+                      backup.name +
+                      ". ") +
+                  "Confirm any existing promise before making a second commitment.";
+          return {
+            title: next,
+            body:
+              detail +
+              (hold ? " The gingerbread hold still applies." : "") +
+              "\n" +
+              status("call") +
+              " · " +
+              callbacks.label +
+              " · Synthetic response times. Confirm delivery separately.",
+            rows: [
+              ...(history ? [history] : []),
+              ...ranked.filter((r) => r !== history),
+            ].map((r) => ({
+              icon: "call" as const,
+              title:
+                (r === history ? "First · " : r === backup ? "Backup · " : "") +
+                r.name,
+              detail:
+                r.within +
+                "/" +
+                r.calls +
+                " within 30 min · " +
+                (r.median === null ? "No replies" : r.median + " min median") +
+                " · " +
+                r.unanswered +
+                " unanswered",
+            })),
+            buttons: [call, dashboard, log],
           };
         }
         case "rates":
@@ -404,7 +483,7 @@ export function assistant(
                 s.received +
                 " receipts",
             })),
-            buttons: [call, brief],
+            buttons: [call, followup, brief],
           };
         case "lot": {
           const l = await sco.lot(q.product, q.friday ? friday : monday),

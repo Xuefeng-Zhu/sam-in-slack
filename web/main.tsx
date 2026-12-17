@@ -36,6 +36,7 @@ const shortcuts = [
   { label: "Shift dashboard", icon: ChartColumn },
   { label: "Pick a lot", icon: Box },
   { label: "Supplier calls", icon: Phone },
+  { label: "Follow-up", icon: History },
   { label: "Humidity", icon: Droplet },
   { label: "Dispatch alerts", icon: Bell, query: "alerts" },
   { label: "What if…", icon: FlaskConical, query: "What if 20 packs arrive?" },
@@ -303,7 +304,7 @@ function App() {
           </h1>
           <span className="preview">
             <Eye />
-            {offline ? "Offline replay" : "Slack preview"}
+            {offline ? "SCO replay" : "Slack preview"}
           </span>
           <button
             aria-label="Command help"

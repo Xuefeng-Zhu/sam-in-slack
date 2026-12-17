@@ -1,0 +1,450 @@
+[
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "e437833e-3478-435c-b480-dc419452a2b7",
+    "requested": "2026-11-21T09:15:00",
+    "replied": "2026-11-21T09:30:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "e9490119-ed9e-4a6f-bb61-3c2ded1fa38f",
+    "requested": "2026-11-22T09:15:00",
+    "replied": "2026-11-22T09:45:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "f6115c44-dccd-4c2a-8761-75820a0a4394",
+    "requested": "2026-11-23T09:15:00",
+    "replied": "2026-11-23T10:12:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "ee458fbf-2411-4341-b860-269c2022b0ba",
+    "requested": "2026-11-24T09:15:00",
+    "replied": "2026-11-24T09:29:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "d02cf9b8-3383-4c03-9614-03956623c826",
+    "requested": "2026-11-25T09:15:00",
+    "replied": "2026-11-25T09:42:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "f26e165b-ded0-47ef-9e6d-6f56bfd4357d",
+    "requested": "2026-11-26T09:15:00",
+    "replied": null
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "fda7cd6e-71d7-490f-b593-2e52fbe92d72",
+    "requested": "2026-11-27T09:15:00",
+    "replied": "2026-11-27T09:26:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "e7522319-fd2c-4e6b-8027-31e73de9f2b7",
+    "requested": "2026-11-28T09:15:00",
+    "replied": "2026-11-28T09:35:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "f9b9a71d-6406-4365-b5db-dcb82cfee103",
+    "requested": "2026-11-29T09:15:00",
+    "replied": "2026-11-29T09:28:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "fe2e98e6-f67b-46d4-90d9-3d8c11797258",
+    "requested": "2026-11-30T09:15:00",
+    "replied": "2026-11-30T09:48:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "e3099eb2-b4cc-4690-9dda-8a15c1a7a105",
+    "requested": "2026-12-01T09:15:00",
+    "replied": "2026-12-01T09:29:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "faa82a09-483a-4834-a968-34430c8a568e",
+    "requested": "2026-12-02T09:15:00",
+    "replied": "2026-12-02T09:33:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "f997a7e8-5014-4e21-8274-a498e7a532da",
+    "requested": "2026-12-03T09:15:00",
+    "replied": "2026-12-03T09:27:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "f20cd7b7-9362-4cbe-bee3-c586bf54e4af",
+    "requested": "2026-12-04T09:15:00",
+    "replied": "2026-12-04T09:23:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "eeaf5675-4242-48da-b7b5-12cb8f137775",
+    "requested": "2026-12-05T09:15:00",
+    "replied": "2026-12-05T09:40:00"
+  },
+  {
+    "supplier": "SUP-0002",
+    "name": "Golden Oven Bakery",
+    "shipment": "cce1a125-d47a-4976-ba3d-b97c9f7ba8fe",
+    "requested": "2026-12-06T09:15:00",
+    "replied": "2026-12-06T09:39:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "ce9081d4-f0e6-4576-aa37-878e2c4bebd8",
+    "requested": "2026-11-21T09:15:00",
+    "replied": "2026-11-21T10:03:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "de2e86e9-a5bc-4532-8f17-1365a830e745",
+    "requested": "2026-11-22T09:15:00",
+    "replied": "2026-11-22T09:32:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "f0f6f19e-b169-4a34-89b3-6e84ef9abc4a",
+    "requested": "2026-11-23T09:15:00",
+    "replied": null
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "f9711bd5-9913-4e33-93dc-0c0fcf3989ff",
+    "requested": "2026-11-24T09:15:00",
+    "replied": "2026-11-24T09:36:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "f6fb7705-f809-46ae-89f9-01473695b12b",
+    "requested": "2026-11-25T09:15:00",
+    "replied": "2026-11-25T09:55:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "f0502360-5ccc-4261-9bdd-0c6f23f9f479",
+    "requested": "2026-11-26T09:15:00",
+    "replied": "2026-11-26T10:07:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "f0f7d192-fc3e-4be4-8392-b8fc5bae7213",
+    "requested": "2026-11-27T09:15:00",
+    "replied": "2026-11-27T10:16:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "fcf0a823-08e0-4671-8ade-2ecea8da27ad",
+    "requested": "2026-11-28T09:15:00",
+    "replied": null
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "ed5447bc-ab9e-4192-8594-71af53b6d92a",
+    "requested": "2026-11-29T09:15:00",
+    "replied": "2026-11-29T09:52:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "fc234aa5-2c12-4591-a97c-dfdb2e4f1422",
+    "requested": "2026-11-30T09:15:00",
+    "replied": "2026-11-30T09:45:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "ff49c7d8-3f58-429f-b053-546f8b7ef4f2",
+    "requested": "2026-12-01T09:15:00",
+    "replied": null
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "fd5c0329-4b7e-4251-ad85-48053f52334b",
+    "requested": "2026-12-02T09:15:00",
+    "replied": "2026-12-02T09:34:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "fb94a6d5-df40-440b-83bd-0c94537ed5d7",
+    "requested": "2026-12-03T09:15:00",
+    "replied": "2026-12-03T09:51:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "c611281c-0ce7-4db5-94bc-143245050158",
+    "requested": "2026-12-04T09:15:00",
+    "replied": "2026-12-04T09:57:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "f980a562-da87-4f22-9c35-b27982bc8031",
+    "requested": "2026-12-05T09:15:00",
+    "replied": "2026-12-05T09:23:00"
+  },
+  {
+    "supplier": "SUP-0003",
+    "name": "Cocoa Ridge Chocolatiers",
+    "shipment": "dbcbe249-61a3-4eb6-aa75-e6f7f1d5385f",
+    "requested": "2026-12-06T09:15:00",
+    "replied": "2026-12-06T10:22:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "ff83317f-4d40-4e8b-b73a-5fa103ce27fd",
+    "requested": "2026-11-21T09:15:00",
+    "replied": "2026-11-21T09:22:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "ffa8f392-53dd-48f8-ba6e-77f6accdb008",
+    "requested": "2026-11-22T09:15:00",
+    "replied": "2026-11-22T09:34:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "fa7a351f-4e63-4d12-809e-475a78cfda31",
+    "requested": "2026-11-23T09:15:00",
+    "replied": "2026-11-23T10:06:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "fddc2d66-e031-4aff-82f7-6ce1d4b6829d",
+    "requested": "2026-11-24T09:15:00",
+    "replied": "2026-11-24T09:58:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "fba6018f-4b16-4fb7-9fb6-487fd73528be",
+    "requested": "2026-11-25T09:15:00",
+    "replied": "2026-11-25T09:42:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "ec249a59-c140-499e-ba17-9f6750518660",
+    "requested": "2026-11-26T09:15:00",
+    "replied": null
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "fad11f38-92e9-45f7-a135-0615a041347c",
+    "requested": "2026-11-27T09:15:00",
+    "replied": "2026-11-27T09:45:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "f810dfe2-56eb-4bc8-83e4-f91b95a4eba1",
+    "requested": "2026-11-28T09:15:00",
+    "replied": "2026-11-28T09:43:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "dec116d9-d2e3-4613-af48-26462961a3c2",
+    "requested": "2026-11-29T09:15:00",
+    "replied": "2026-11-29T09:37:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "ff5b2068-fa63-4ca4-9804-1873667ae91a",
+    "requested": "2026-11-30T09:15:00",
+    "replied": "2026-11-30T10:05:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "fe94909a-bc1a-418e-b4be-a89192bdf9c3",
+    "requested": "2026-12-01T09:15:00",
+    "replied": "2026-12-01T09:46:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "dfd56f80-686b-4fa2-b092-0216326243a5",
+    "requested": "2026-12-02T09:15:00",
+    "replied": "2026-12-02T09:27:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "d180470b-f245-4ee8-b8a9-509cf60e35cf",
+    "requested": "2026-12-03T09:15:00",
+    "replied": "2026-12-03T09:37:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "e097d21e-9fd8-486f-b98f-a33e14d00f0d",
+    "requested": "2026-12-04T09:15:00",
+    "replied": "2026-12-04T09:58:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "ef6b78b1-7ba3-4ca5-b746-e5503bb914ad",
+    "requested": "2026-12-05T09:15:00",
+    "replied": "2026-12-05T09:26:00"
+  },
+  {
+    "supplier": "SUP-0004",
+    "name": "Harvest Hollow Nut Co.",
+    "shipment": "c6c48848-1ce4-497e-b5ee-0f9c758be4cd",
+    "requested": "2026-12-06T09:15:00",
+    "replied": "2026-12-06T09:23:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "f10aaca3-c5b9-4b1f-b213-4cd6adac4126",
+    "requested": "2026-11-21T09:15:00",
+    "replied": "2026-11-21T09:25:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "ffb2279b-c794-4507-b6bc-2ba06d694fa8",
+    "requested": "2026-11-22T09:15:00",
+    "replied": "2026-11-22T09:52:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "ef19c0fe-b2d1-4f31-bdba-d94dceb01a05",
+    "requested": "2026-11-23T09:15:00",
+    "replied": null
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "f2912bd0-b33c-4e67-aa6d-b30f159ec6e6",
+    "requested": "2026-11-24T09:15:00",
+    "replied": "2026-11-24T09:43:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "f4dced96-f09f-4d6b-b3bb-8a3931f80f32",
+    "requested": "2026-11-25T09:15:00",
+    "replied": "2026-11-25T10:00:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "f02e7e00-922f-43e2-802e-fca34f35be2d",
+    "requested": "2026-11-26T09:15:00",
+    "replied": "2026-11-26T10:25:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "fc1fa556-1d50-4637-8a61-91ff35b8263f",
+    "requested": "2026-11-27T09:15:00",
+    "replied": null
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "f3c05b78-31bf-4f37-8ac6-2b43cae440ee",
+    "requested": "2026-11-28T09:15:00",
+    "replied": "2026-11-28T09:27:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "e4ab6c06-d376-41cd-add7-9fb3c63b8375",
+    "requested": "2026-11-29T09:15:00",
+    "replied": "2026-11-29T09:41:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "f11743e2-5dfa-40c5-80f7-693a914602f3",
+    "requested": "2026-11-30T09:15:00",
+    "replied": "2026-11-30T09:28:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "e8ddce21-93c7-4d58-9822-0941169c23b2",
+    "requested": "2026-12-01T09:15:00",
+    "replied": "2026-12-01T09:46:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "fd6822b1-ca69-448a-9f49-dfd92b4e85d3",
+    "requested": "2026-12-02T09:15:00",
+    "replied": "2026-12-02T10:02:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "e7330b1c-a490-4670-9e9a-88eaaaf5b683",
+    "requested": "2026-12-03T09:15:00",
+    "replied": "2026-12-03T09:23:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "cd8417e1-a0c9-46ea-9a6c-4b9b9f312554",
+    "requested": "2026-12-04T09:15:00",
+    "replied": "2026-12-04T09:35:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "cbdc9501-2d73-4abd-b60e-0819560a5202",
+    "requested": "2026-12-05T09:15:00",
+    "replied": "2026-12-05T09:48:00"
+  },
+  {
+    "supplier": "SUP-0005",
+    "name": "Prairie Crunch Snacks",
+    "shipment": "ff443b01-632f-465d-8b4b-a24d712a04a9",
+    "requested": "2026-12-06T09:15:00",
+    "replied": "2026-12-06T09:26:00"
+  }
+]

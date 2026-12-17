@@ -30,12 +30,15 @@ fi
   export COMPOSE_PROJECT_NAME=samdispatch
   ./setup.sh
 )
+./scripts/install-callbacks.sh
 if [[ ${1:-} == --docker ]]; then
+  docker compose run --rm --no-deps preview node scripts/check-callbacks.ts
   docker compose run --rm --no-deps preview node scripts/verify.ts
   docker compose up -d --wait preview
   docker compose exec -T preview node scripts/check-preview.ts
   echo "Sam in Slack at http://127.0.0.1:${SAM_PREVIEW_PORT:-4178}/"
   exit 0
 fi
+node scripts/check-callbacks.ts .runtime/callbacks.json
 SCO_URL=http://127.0.0.1:52773/rush/mcp SCO_PASSWORD="${SCO_PASSWORD:-SYS}" npm run check:live
 echo 'For the local preview, run SCO_URL=http://127.0.0.1:52773/rush/mcp SCO_PASSWORD=SYS npm start'

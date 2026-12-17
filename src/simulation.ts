@@ -59,7 +59,11 @@ class PreviewLog extends ShiftState {
 
 // Preview has no writer credentials. Each browser session gets a separate
 // clock, issue list and shift database, even when reading the live MCP endpoint.
-export function previewSession(data: ReturnType<typeof source>) {
+export function previewSession(
+  data: ReturnType<typeof source> & {
+    callbacks?: import("./callbacks.ts").Feed;
+  },
+) {
   const scope = "preview",
     closed = new Set<string>();
   let offset = 0;

@@ -1,3 +1,4 @@
+import { callbackFeed } from "./feed.ts";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
@@ -5,7 +6,7 @@ import { previewSession } from "./simulation.ts";
 import { source } from "./sco.ts";
 
 const port = Number(process.env.PORT || 4178);
-const data = source();
+const data = { callbacks: callbackFeed(), ...source() };
 const sessions = new Map<string, ReturnType<typeof previewSession>>();
 const context = z.object({
   session: z.uuid(),

@@ -42,6 +42,9 @@ const notices = await Promise.all(
   ),
 );
 notices.unshift("Sam in Slack\n" + (await readFile("LICENSE", "utf8")));
+notices.push(
+  "Contest data\n" + (await readFile("data/CONTEST-LICENSE", "utf8")),
+);
 const output = (await readFile("web/index.html", "utf8"))
   .replace(
     "</body>",

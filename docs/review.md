@@ -2,6 +2,12 @@
 
 Start with the [setup paths](../README.md#choose-a-review-path). The Slack app and preview use the same [command parser](../src/commands.ts), [decision logic](../src/sam.ts) and [ownership checks](../src/shift.ts). Slack stores events in [SQLite](../src/sqlite.ts). The preview starts a fresh [simulation](../src/simulation.ts) per session. It never sends a Slack message or writes an SCO issue.
 
+## Who gets the second call?
+
+In the [online replay](https://xuefeng-zhu.github.io/sam-in-slack/), claim the call, choose **No ETA** and open **Follow-up**. Cocoa Ridge is the first call because its shipment is overdue. Golden Oven is the fallback because it responded quickly in 13 of 16 simulated calls. Try **Expect 20** instead and check the remaining request drops to 30 packs. See [the original dataset, IPM check and PyProd transfer](callbacks.md).
+
+In the [Tableau report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush), deselect **Clear gingerbread**. The three orange bars should show 24, 16 and 7 blocked orders. Then select two suppliers and compare their reply counts with their on-time delivery rates. See [data and reproduction](../bi/README.md).
+
 ## Monday’s dispatch decision
 
 Use the supplied Dec 11, 2026 snapshot at LOC-WARE-001. The ship date is Dec 14. All figures count complete orders, using committed ship date and order ID.

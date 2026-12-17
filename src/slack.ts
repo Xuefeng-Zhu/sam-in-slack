@@ -1,3 +1,4 @@
+import { callbackFeed } from "./feed.ts";
 import bolt from "@slack/bolt";
 import { mkdirSync } from "node:fs";
 import { notificationTarget, notifier } from "./alerts.ts";
@@ -22,7 +23,10 @@ const app = new bolt.App({
   socketMode: true,
   logLevel: bolt.LogLevel.ERROR,
 });
-const data = source(process.env.SCO_URL || demo);
+const data = {
+  callbacks: callbackFeed(),
+  ...source(process.env.SCO_URL || demo),
+};
 const db = new ShiftLog(".runtime/shift.sqlite");
 const schedule = notificationTarget(process.env);
 const writes = inspectionTarget(process.env);

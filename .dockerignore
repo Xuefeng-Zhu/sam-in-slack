@@ -18,3 +18,4 @@
 !web/public/*.png
 !data/
 !data/snapshot.json
+!data/callbacks.json

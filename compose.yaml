@@ -8,7 +8,10 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    volumes:
+      - ./.runtime/callbacks.json:/sam/scorecard.json:ro
     environment:
+      SAM_CALLBACK_FILE: /sam/scorecard.json
       SCO_URL: http://127.0.0.1:52773/rush/mcp
       SCO_PASSWORD: ${SCO_PASSWORD:-SYS}
       PORT: ${SAM_PREVIEW_PORT:-4178}

@@ -39,6 +39,12 @@ function click(user: string, card: Card, label: string) {
 
 const brief = await ask(jordan, { text: "/sam brief" });
 assert.equal(brief.progress?.ready, 117);
+const followup = await ask(jordan, { text: "/sam followup" });
+assert.match(followup.title, /Backup · Golden Oven/);
+assert.match(followup.rows[0].detail, /5\/16 within 30 min/);
+assert.match(followup.rows[1].detail, /13\/16 within 30 min/);
+if (process.env.SAM_CALLBACK_FILE)
+  assert.match(followup.body!, /IRIS callbacks/);
 const owned = await click(jordan, brief, "Claim call");
 await click(jordan, owned, "Expect 50");
 const log = await ask(riley, { text: "log" });

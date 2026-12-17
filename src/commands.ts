@@ -4,6 +4,7 @@ export type Query =
         | "brief"
         | "dashboard"
         | "calls"
+        | "followup"
         | "rates"
         | "humidity"
         | "log"
@@ -29,6 +30,12 @@ export function parse(text: string): Query {
     return { kind: "brief" };
   if (/^(dashboard|shift dashboard|warehouse dashboard)$/.test(q))
     return { kind: "dashboard" };
+  if (
+    /^(follow[ -]?up|callbacks?|backup supplier|who should i call next)$/.test(
+      q,
+    )
+  )
+    return { kind: "followup" };
   if (/^(alerts|notifications)$/.test(q)) return { kind: "alerts" };
   if (/^(log|shift log|handoff|shift)$/.test(q)) return { kind: "log" };
   if (
