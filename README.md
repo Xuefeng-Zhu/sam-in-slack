@@ -6,7 +6,7 @@ Type `/sam` to choose the first supplier to call and the next lot to pick. Open 
 
 [Try Sam in your browser](https://xuefeng-zhu.github.io/sam-in-slack/) with recorded SCO data. No sign-in is required. Select **Claim call → No ETA → Follow-up** to find a second supplier. [Explore the Tableau dashboard](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) to compare response speed with delivery history and see what an inspection hold costs.
 
-[Download the standalone demo](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.0/Sam-in-Slack-demo.zip), unzip it and open `Sam-in-Slack.html` to try both roles with recorded SCO data. No install or Slack account is needed.
+[Download the standalone demo](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.1/Sam-in-Slack-demo.zip), unzip it and open `Sam-in-Slack.html` to try both roles with recorded SCO data. No install or Slack account is needed.
 
 Run `npm ci` and `npm start` with Node.js 24, then open [the interactive preview](http://127.0.0.1:4178). Or run `./scripts/setup-sco.sh --docker` on an isolated x86-64 Linux machine to start a fresh SCO instance and Sam together. Neither preview needs a Slack account. See the [reviewer guide](docs/review.md) and [real Slack setup](#run-in-slack).
 
@@ -110,10 +110,10 @@ The [SCO client](src/sco.ts) calls five read-only JSON-RPC tools on the stateles
 
 ## Install the SCO component with IPM
 
-Download [sam-in-slack-1.1.0.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.0/sam-in-slack-1.1.0.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
+Download [sam-in-slack-1.1.1.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.1/sam-in-slack-1.1.1.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
 
 ```objectscript
-zpm "load /tmp/sam-in-slack-1.1.0.tgz"
+zpm "load /tmp/sam-in-slack-1.1.1.tgz"
 ```
 
 Look for **Activate SUCCESS**. Run the [one-record check](docs/callbacks.md#install-the-sco-component-with-ipm) to verify Golden Oven Bakery returns one quick reply and a 15-minute median. Once the community registry lists the package, `zpm "install sam-in-slack"` is another installation option. The IPM package contains the IRIS calculation. The Slack listener runs separately. Docker setup loads the same module from source.
@@ -140,7 +140,7 @@ Sam in Slack is available under the [MIT License](LICENSE). The standalone demo 
 | Build Your Own Dataset | [64 synthetic supplier callbacks](data/callbacks.json), [generator](scripts/callbacks.py) and [provenance](docs/callbacks.md#data-provenance-and-limits). Choose No ETA and open Follow-up. | + |
 | Business Intelligence Visualization | [Interactive Tableau report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) and [SCO export instructions](bi/README.md). Hold the lot to see why 50 packs still leave seven orders blocked. | + |
 | Embedded Python | [SamSlack.Callbacks](iris/SamSlack/Callbacks.cls) joins the new observations to shipments and suppliers in SC. [Verify four profiles](docs/callbacks.md#embedded-python-in-sco). | + |
-| IPM Package Deployment | [Published archive](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.0/sam-in-slack-1.1.0.tgz), [module](module.xml) and [installation and verification](#install-the-sco-component-with-ipm). | + |
+| IPM Package Deployment | [Published archive](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.1/sam-in-slack-1.1.1.tgz), [module](module.xml) and [installation and verification](#install-the-sco-component-with-ipm). | + |
 | Online Demo | [Open Sam](https://xuefeng-zhu.github.io/sam-in-slack/) and [try a handoff](#try-a-handoff-in-90-seconds). Recorded SCO responses, simulated Slack users, no credentials. | + |
 | Implement an InterSystems Community Idea | [DPI-I-1077](https://ideas.intersystems.com/ideas/DPI-I-1077). [Inbound and outbound PyProd adapters](pyprod/dispatch.py) deliver SCO callback scores to Sam so the team can choose a backup supplier. [Run the transfer test](docs/callbacks.md#two-file-adapters-with-pyprod). | + |
 | Find a Bug in Supply Chain Orchestrator | [#98](https://github.com/intersystems-community/sco-bug-reports/issues/98) reproduces missing inventory response schemas in the SCO Data API reference. [#99](https://github.com/intersystems-community/sco-bug-reports/issues/99) reproduces invalid required fields in the Scenario Analysis reference. Both include standalone validation steps for SCO 2026.1. | + |

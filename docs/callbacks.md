@@ -36,7 +36,7 @@ Expect four matching profiles and a successful follow-up check. For a local Slac
 
 ## Install the SCO component with IPM
 
-Download the [IPM archive](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.0/sam-in-slack-1.1.0.tgz) to the IRIS host. Its SHA-256 is `8421fd3984a61e9daf63d1ab9eadbf98d7a974f2f3e81a87981e1423f1533d98`. From the SC terminal run `zpm "load /tmp/sam-in-slack-1.1.0.tgz"` with the actual file path. On a disposable SCO instance, removing the source installation and loading this archive restored all four profiles.
+Download the [IPM archive](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.1/sam-in-slack-1.1.1.tgz) to the IRIS host. Its SHA-256 is `df99acc2e7bea74bc602e7bd62fdd866fb0aa239b7787e72593c1d24ba3026fe`. From the SC terminal run `zpm "load /tmp/sam-in-slack-1.1.1.tgz"` with the actual file path. Loading the 1.1.0 archive on a disposable SCO instance restored all four profiles. The 1.1.1 archive contains the same callback class and updates only the module version.
 
 Local Docker setup already loads [module.xml](../module.xml) using `zpm "load /tmp/sam-ipm"`. Use a separate disposable SCO Community 2026.1-1.7.3 installation with IPM enabled in SC and the Dec 11 contest tables populated for the registry path. In an SC terminal, check the repository list. Add the community repository only if missing.
 
