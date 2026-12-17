@@ -123,6 +123,6 @@ Sam in Slack is available under the [MIT License](LICENSE). The standalone demo 
 
 | Bonus Title | Proof | Added |
 | --- | --- | --- |
-| Docker Container Usage | [Sam Dockerfile](Dockerfile), [Compose configuration](compose.yaml), [SCO setup](scripts/setup-sco.sh) and [two-person verification](scripts/check-preview.ts). Follow [Run Sam and SCO with Docker](#run-sam-and-sco-with-docker). | |
+| Docker Container Usage | [Sam Dockerfile](Dockerfile), [Compose configuration](compose.yaml), [SCO setup](scripts/setup-sco.sh) and [two-person verification](scripts/check-preview.ts). Follow [Run Sam and SCO with Docker](#run-sam-and-sco-with-docker). | + |
 
 This entry claims only the Docker integration above for review. The [SCO MCP dependency](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b) supplies the existing analytics and data integration. The [contest requirements](https://community.intersystems.com/post/intersystems-programming-contest-holiday-rush-supply-chain) and [bonus rules](https://community.intersystems.com/post/technology-bonuses-intersystems-programming-contest-holiday-rush-supply-chain) govern eligibility.
