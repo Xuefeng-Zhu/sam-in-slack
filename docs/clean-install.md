@@ -1,4 +1,21 @@
-# Clean install and handoff test · December 17, 2026
+# Clean install from v1.1.2
+
+[Tagged source](https://github.com/Xuefeng-Zhu/sam-in-slack/tree/v1.1.2) · [Installation log, Friday REST response and local closure receipt](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/verification.txt)
+
+On a fresh disposable x86-64 Linux host with the Docker prerequisites in the README, run the following. The last command performs one real write to the disposable SCO installation. It records a simulated inspector passing the Monday check and closes the seeded Monday humidity issue through Sam. Never run that step on a shared warehouse. No Slack tokens are needed.
+
+```bash
+git clone --branch v1.1.2 --depth 1 https://github.com/Xuefeng-Zhu/sam-in-slack.git
+cd sam-in-slack
+git rev-parse HEAD
+./scripts/setup-sco.sh --docker --pyprod
+docker compose exec -T preview printenv SAM_SCORECARD
+docker compose exec -T preview node scripts/check-disposable.ts --disposable
+```
+
+Friday's REST lookup should return 93 units of PART004 expiring January 4. Monday's cutoff excludes that batch. The final line prints the local issue ID and status only after Sam checks the server reply and confirms Monday disappeared from the open list. IDs differ by installation.
+
+## Earlier main-branch run · December 17, 2026
 
 A fresh x86-64 Linux host ran Docker Compose 2.39.4 with a new SCO database. The input was the [1.1.1 source](https://github.com/Xuefeng-Zhu/sam-in-slack/tree/7ee4f72680cb7c1772f5d13734a2ef015125419f) with the eight files identified by SHA-256 below. The host used contest data only and was destroyed after verification. No Slack token was present.
 

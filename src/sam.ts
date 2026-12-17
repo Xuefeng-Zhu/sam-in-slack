@@ -641,9 +641,7 @@ export function assistant(
                 ? [
                     {
                       icon: "info" as const,
-                      title:
-                        best.ready +
-                        " ready with the SCO Sheets policy",
+                      title: best.ready + " ready with the SCO Sheets policy",
                       detail:
                         "Protect stock-only orders, then fill the smallest shortages first. Older orders can move back.",
                     },
