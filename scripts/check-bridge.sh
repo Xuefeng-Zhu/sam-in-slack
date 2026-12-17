@@ -30,18 +30,44 @@ IRIS
 }
 trap stop EXIT
 grep -q 'Load finished successfully' .runtime/sam-bridge.log
-batch="scores-$(date +%s)-$$.json"
-dc cp .runtime/callbacks.json "sco:/tmp/sam-bridge/in/$batch"
-dc exec -T sco sh -ec '
-  for i in $(seq 1 40); do
-    for f in /tmp/sam-bridge/out/"$1"*; do
-      if test -s "$f"; then cat "$f"; exit 0; fi
+# Keep the original observations and export intact. The comparison batch simulates
+# losing all Golden Oven replies and is scored by the same Embedded Python method.
+dc exec -T sco python3 - <<'PYTHON'
+import json
+with open("/tmp/sam-callbacks.json") as source:
+    events = json.load(source)
+for event in events:
+    if event["supplier"] == "SUP-0002":
+        event["replied"] = None
+with open("/tmp/sam-outage.json", "w") as out:
+    json.dump(events, out)
+PYTHON
+dc exec -T sco iris session IRIS -U SC <<'IRIS' > .runtime/outage.log
+set file=##class(%Stream.FileCharacter).%New()
+do file.LinkToFile("/tmp/sam-outage.json")
+write !,"SAMRESULT=",##class(SamSlack.Callbacks).Report(file.Read(32000)),!
+halt
+IRIS
+sed -n 's/^SAMRESULT=\(\[.*\]\).*/\1/p' .runtime/outage.log > .runtime/outage.json
+test -s .runtime/outage.json
+
+deliver() {
+  local input=$1 output=$2 batch="scores-$2-$(date +%s)-$$.json"
+  shift 2
+  dc cp ".runtime/$input.json" "sco:/tmp/sam-bridge/in/$batch"
+  dc exec -T sco sh -ec '
+    for i in $(seq 1 40); do
+      for f in /tmp/sam-bridge/out/"$1"*; do
+        if test -s "$f"; then cat "$f"; exit 0; fi
+      done
+      sleep 1
     done
-    sleep 1
-  done
-  exit 1
-' sh "$batch" > .runtime/delivered.tmp
-cmp .runtime/callbacks.json .runtime/delivered.tmp
-mv .runtime/delivered.tmp .runtime/delivered.json
-docker compose run --rm --no-deps -T -v "$PWD/.runtime/delivered.json:/sam/inbox.json:ro" -e SAM_CALLBACK_FILE=/sam/inbox.json preview node scripts/check-callbacks.ts
-echo "PyProd delivered the verified scorecard to the Slack inbox."
+    exit 1
+  ' sh "$batch" > ".runtime/$output.tmp"
+  cmp ".runtime/$input.json" ".runtime/$output.tmp"
+  mv ".runtime/$output.tmp" ".runtime/$output.json"
+  SAM_SCORECARD="$output.json" docker compose run --rm --no-deps -T preview node scripts/check-callbacks.ts "$@"
+}
+deliver callbacks delivered
+deliver outage delivered-outage --outage
+echo "Both PyProd deliveries verified. Use delivered.json for the normal shift."

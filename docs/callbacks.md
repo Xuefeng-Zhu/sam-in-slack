@@ -60,7 +60,18 @@ Expect Golden Oven Bakery, one call, one response within 30 minutes, zero unansw
 
 [Community Opportunity DPI-I-1077](https://ideas.intersystems.com/ideas/DPI-I-1077) asks for working examples of incoming and outgoing PyProd adapters. The [production definition](../pyprod/dispatch.py) connects two external file locations. It lets an operator send the SCO aggregate to a Slack host that has no database credentials. Only the aggregate crosses this boundary.
 
-On the disposable Docker installation run the [bridge check](../scripts/check-bridge.sh) from the project root. It requires the unused, interoperability-enabled USER namespace in the supplied image. It leaves the active SC production alone.
+For an end-to-end install run `./scripts/setup-sco.sh --docker --pyprod` instead of the standard Docker command. The preview mounts the delivered file read-only and fails if the transfer or either score check fails. Run the same command when updating the feed. A standard `--docker` install selects the direct IRIS export again.
+
+For a controlled comparison on the same host, switch the preview between the two verified deliveries. Reload the preview after each command. Choose **Claim call → No ETA → Follow-up**. Both runs show 117 ready. The baseline recommends Golden Oven (13/16). The alternate simulates no replies from Golden Oven and recommends Harvest Hollow (10/16). No shipment or inventory changes. Restore the normal feed with the second command.
+
+```sh
+SAM_SCORECARD=delivered-outage.json docker compose up -d --force-recreate --wait preview
+SAM_SCORECARD=delivered.json docker compose up -d --force-recreate --wait preview
+```
+
+A local Slack listener can read either file with `SAM_CALLBACK_FILE=.runtime/delivered.json npm run slack` or the corresponding outage filename. The preview displays **IRIS callbacks via PyProd** when reading these deliveries. [Clean installation transcript](clean-install.md).
+
+To test the transfer separately on the disposable Docker installation run the [bridge check](../scripts/check-bridge.sh) from the project root. It requires the unused, interoperability-enabled USER namespace in the supplied image. It leaves the active SC production alone.
 
 ```bash
 ./scripts/check-bridge.sh

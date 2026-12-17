@@ -9,8 +9,14 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     volumes:
-      - ./.runtime/callbacks.json:/sam/scorecard.json:ro
+      - type: bind
+        source: ./.runtime/${SAM_SCORECARD:-callbacks.json}
+        target: /sam/scorecard.json
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
+      SAM_SCORECARD: ${SAM_SCORECARD:-callbacks.json}
       SAM_CALLBACK_FILE: /sam/scorecard.json
       SCO_URL: http://127.0.0.1:52773/rush/mcp
       SCO_PASSWORD: ${SCO_PASSWORD:-SYS}

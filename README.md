@@ -6,17 +6,17 @@ Type `/sam` to choose the first supplier to call and the next lot to pick. Open 
 
 [Try Sam in your browser](https://xuefeng-zhu.github.io/sam-in-slack/) with recorded SCO data. No sign-in is required. Select **Claim call → No ETA → Follow-up** to find a second supplier. [Explore the Tableau dashboard](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) to compare response speed with delivery history and see what an inspection hold costs.
 
-[Download the standalone demo](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.1/Sam-in-Slack-demo.zip), unzip it and open `Sam-in-Slack.html` to try both roles with recorded SCO data. No install or Slack account is needed.
+[Download the standalone demo](https://xuefeng-zhu.github.io/sam-in-slack/Sam-in-Slack-demo.zip), unzip it and open `Sam-in-Slack.html` to try both roles with recorded SCO data. No install or Slack account is needed.
 
-Run `npm ci` and `npm start` with Node.js 24, then open [the interactive preview](http://127.0.0.1:4178). Or run `./scripts/setup-sco.sh --docker` on an isolated x86-64 Linux machine to start a fresh SCO instance and Sam together. Neither preview needs a Slack account. See the [reviewer guide](docs/review.md) and [real Slack setup](#run-in-slack).
+Run `npm ci` and `npm start` with Node.js 24, then open [the interactive preview](http://127.0.0.1:4178). Or run `./scripts/setup-sco.sh --docker` on an isolated x86-64 Linux machine to start a fresh SCO instance and Sam together. Neither preview needs a Slack account. See the [reviewer guide](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/review.md) and [real Slack setup](https://github.com/Xuefeng-Zhu/sam-in-slack#run-in-slack).
 
 ## Choose a review path
 
 | Goal | How to start | Data and scope |
 | --- | --- | --- |
 | Try the handoff offline | With Node.js 24, run `npm ci` then `npm run demo`. Open `outputs/Sam-in-Slack.html` in a browser. | Self-contained replay of recorded SCO responses. Each tab has its own shift. |
-| Inspect the real SCO calculations | Follow [Docker setup](#run-sam-and-sco-with-docker) below. | A fresh local SCO database, weather integration, supplier cube, KPIs, dashboard and Sam preview. |
-| Use slash commands and buttons | Follow [Run in Slack](#run-in-slack). | Real Slack, the public read-only SCO endpoint by default, and a persistent shift log per conversation. |
+| Inspect the real SCO calculations | Follow [Docker setup](https://github.com/Xuefeng-Zhu/sam-in-slack#run-sam-and-sco-with-docker) below. | A fresh local SCO database, weather integration, supplier cube, KPIs, dashboard and Sam preview. |
+| Use slash commands and buttons | Follow [Run in Slack](https://github.com/Xuefeng-Zhu/sam-in-slack#run-in-slack). | Real Slack, the public read-only SCO endpoint by default, and a persistent shift log per conversation. |
 
 ## Run Sam and SCO with Docker
 
@@ -28,7 +28,9 @@ cd sam-in-slack
 ./scripts/setup-sco.sh --docker
 ```
 
-If you already have a source archive, run the last command from its root. The script builds the [Sam image](Dockerfile), installs the [pinned SCO stack](scripts/setup-sco.sh), imports the contest snapshot and checks five tools. It runs a two-person test through the [preview service](compose.yaml). On a slow first import, if the SCO readiness check times out, let the import finish and rerun the setup command in the same directory. Wait for the line starting with `Verified 117 from stock`. Open [Sam](http://127.0.0.1:4178/) on the host. The footer should say **SCO MCP**. For a remote Linux host, forward port 4178 over SSH. Set `SAM_PREVIEW_PORT` before setup to use a different preview port.
+**Optional PyProd install.** Replace the last command with `./scripts/setup-sco.sh --docker --pyprod`. Both IRIS file adapters carry the scorecard into the running preview. Claim the call, select **No ETA** and open **Follow-up**. The normal batch recommends Golden Oven. With its replies withheld in a second synthetic batch, the recommendation changes to Harvest Hollow while 117 orders stay ready. [Switch batches](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md#two-file-adapters-with-pyprod) · [Clean install transcript](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/clean-install.md).
+
+If you already have a source archive, run the last command from its root. The script builds the [Sam image](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/Dockerfile), installs the [pinned SCO stack](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/scripts/setup-sco.sh), imports the contest snapshot and checks five tools. It runs a two-person test through the [preview service](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/compose.yaml). On a slow first import, if the SCO readiness check times out, let the import finish and rerun the setup command in the same directory. Wait for the line starting with `Verified 117 from stock`. Open [Sam](http://127.0.0.1:4178/) on the host. The footer should say **SCO MCP**. For a remote Linux host, forward port 4178 over SSH. Set `SAM_PREVIEW_PORT` before setup to use a different preview port.
 
 The preview container runs as the Node user on a read-only filesystem. It uses Linux host networking to reach the loopback gateway. It receives no Slack tokens. To repeat the checks and then stop both services while retaining the local database, run these commands from the project root.
 
@@ -46,7 +48,7 @@ docker compose -p samdispatch -f .runtime/sco-mcp/compose.yaml down
 4. Select **Claim inspection**, then **Flag hold**. Open **Shift dashboard**. It shows 116 orders ready from usable stock and 133 if the 50 packs arrive. The hold excludes 50 gingerbread units from a different component of the baskets. Seven orders need that stock.
 5. Ask **Which lot ships Monday?** Sam warns about the hold. Reopen the inspection and record **Passed** in the shift log. The dashboard returns to 117 ready now and 140 if the delivery arrives. The reset icon starts a new preview session.
 
-The preview simulates a Slack interaction, including the people and message time. It displays one exchange at a time. A reload starts a new session. Its shift log is in memory and separate from the installed app. The preview clock starts at 8:30 AM Eastern on December 11, 2026. Shift events use UTC. Both use the same [command parser](src/commands.ts), [decision logic](src/sam.ts) and [ownership rules](src/shift.ts).
+The preview simulates a Slack interaction, including the people and message time. It displays one exchange at a time. A reload starts a new session. Its shift log is in memory and separate from the installed app. The preview clock starts at 8:30 AM Eastern on December 11, 2026. Shift events use UTC. Both use the same [command parser](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/commands.ts), [decision logic](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/sam.ts) and [ownership rules](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/shift.ts).
 
 ### Try an overdue inspection
 
@@ -61,11 +63,11 @@ Start fresh, then choose **Inspect → Claim inspection → Dispatch alerts**. C
 | `/sam lot PART004 today` | On the Dec 11 snapshot, the 93-unit lot expiring Jan 4 qualifies. Choose **Check Monday** to see the cutoff change. |
 | `/sam lot PART004 Monday` | On Dec 14, exactly 21 days remain on that lot. Pick the next one, 50 units expiring Jan 14, unless flagged. |
 | `/sam Who should I call?` | Rank inbound shipments by whole orders unblocked, then due date and shipment ID. Alternatives overlap. |
-| `/sam followup` | After a missing or partial ETA, compare 64 synthetic callbacks and suggest whom to ask for the remaining packs. [How the ranking works](docs/callbacks.md) |
+| `/sam followup` | After a missing or partial ETA, compare 64 synthetic callbacks and suggest whom to ask for the remaining packs. [How the ranking works](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md) |
 | `/sam rates` | Compare on-time receipts. North Pole has the lowest rate at 55.6%. |
 | `/sam humidity` | Check the 89% peak and match high days to open humidity issues. Exactly 75% is normal. |
 | `/sam alerts` | Privately check open humidity risks, reminders and overdue tasks without enabling notifications. |
-| `/sam +20` | Simulate 20 extra usable candy cane packs. 127 orders are ready, up 10. |
+| `/sam +20` | Simulate 20 extra usable candy cane packs. Ship-date priority fills 127 orders, up 10. SCO Sheets protects stock-only commitments then fills the smallest shortages first for 129. That moves four orders in and two out. |
 | `/sam +50 hold` | Test both changes without recording an outcome. |
 | `/sam log` | Read current owners and the last eight changes, or claim a task. |
 | `/sam help` | Show command examples and buttons. |
@@ -75,7 +77,7 @@ Commands use deterministic phrase matching. English prompts in the table work wi
 ## Run in Slack
 
 1. Use Node.js 24 and run `npm ci` from the project root. Choose a Slack test workspace where you can install apps and where `/sam` is available.
-2. At [Slack apps](https://api.slack.com/apps), create an app **From a manifest**, choose that workspace and paste [manifest.json](manifest.json) as JSON. Review and create it. Under **Basic Information → Display Information**, upload [Sam’s 1024 × 1024 icon](https://raw.githubusercontent.com/Xuefeng-Zhu/sam-in-slack/main/docs/sam-slack.png) and keep the background color `#381635`. The bot requests only the `commands` scope. Socket Mode and interactivity are enabled. See [Slack's manifest reference](https://docs.slack.dev/reference/app-manifest/).
+2. At [Slack apps](https://api.slack.com/apps), create an app **From a manifest**, choose that workspace and paste [manifest.json](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/manifest.json) as JSON. Review and create it. Under **Basic Information → Display Information**, upload [Sam’s 1024 × 1024 icon](https://raw.githubusercontent.com/Xuefeng-Zhu/sam-in-slack/main/docs/sam-slack.png) and keep the background color `#381635`. The bot requests only the `commands` scope. Socket Mode and interactivity are enabled. See [Slack's manifest reference](https://docs.slack.dev/reference/app-manifest/).
 3. Under **Basic Information → App-Level Tokens**, create a token with `connections:write`. Under **OAuth & Permissions**, install to the workspace and obtain the bot token. See [Slack's Socket Mode guide](https://docs.slack.dev/tools/bolt-js/concepts/socket-mode/).
 4. Copy `.env.example` to `.env` if it does not exist. Set `SLACK_APP_TOKEN` to the app-level token and `SLACK_BOT_TOKEN` to the bot token. Keep both private. Leave `SCO_URL` unset for the public CrunchCo demo.
 5. Run `npm run slack` and leave it running. Enter `/sam brief` in a channel. Have another person use `/sam log` in the same channel. No inbound URL or tunnel is required.
@@ -96,17 +98,17 @@ Sam checks at startup and every five minutes while running. The daily brief uses
 
 Use the isolated local SCO installation below. Set the loopback `SCO_URL`, `SCO_PASSWORD`, one `SAM_WRITE_SCOPE` in the same workspace/conversation format and a comma-separated `SAM_INSPECTORS` list of Slack user IDs. Restart Sam. The public demo is read-only. This feature works independently of scheduled posts.
 
-An authorized owner records **Passed**, selects **Review SCO issues** and reviews a single matching open humidity issue at the warehouse. **Close SCO issue** sends the reviewed ID and note to the local [closure endpoint](src/inspection.ts) using the SCO service account. The note includes the date, site, Slack user ID and inspection revision. Sam rechecks eligibility and records the attempt before posting. One passed inspection can close one issue. If confirmation is missing, verify the issue in SCO before reopening and recording another inspection. Sam never automatically resends a closure.
+An authorized owner records **Passed**, selects **Review SCO issues** and reviews a single matching open humidity issue at the warehouse. **Close SCO issue** sends the reviewed ID and note to the local [closure endpoint](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/inspection.ts) using the SCO service account. The note includes the date, site, Slack user ID and inspection revision. Sam rechecks eligibility and records the attempt before posting. One passed inspection can close one issue. If confirmation is missing, verify the issue in SCO before reopening and recording another inspection. Sam never automatically resends a closure.
 
 ## Where the numbers come from
 
 This app depends on [SCO MCP 1.2.0](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b) for the warehouse calculations, native SCO KPIs, forecast integration, issue creation and [DeepSee dashboard](https://sco-mcp.developer.iris-cloud.app/rush/deepsee.png). The new application implements the Slack interaction, two-person ownership, event history, hold-aware picking and combined handoff workflow. The backend remains a separate project.
 
-- **Preview with recorded data** — `npm start` reads [35 projected tool results](data/snapshot.json) captured from the [public warehouse demo](https://sco-mcp.developer.iris-cloud.app/rush/). Replay covers PART001–PART010, Friday and Monday, and 0, 5, 6, 20, 50 or 63 extra packs with or without a hold. Other combinations show a limitation. It never invents quantities.
+- **Preview with recorded data** — `npm start` reads [35 projected tool results](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/data/snapshot.json) captured from the [public warehouse demo](https://sco-mcp.developer.iris-cloud.app/rush/). Replay covers PART001–PART010, Friday and Monday, and 0, 5, 6, 20, 50 or 63 extra packs with or without a hold. Other combinations show a limitation. It never invents quantities.
 - **Preview with live queries** — run `SCO_URL=https://sco-mcp.developer.iris-cloud.app/rush/mcp npm start`. The service still represents the contest snapshot. Only fixed tool names and validated scenario parameters leave the app. Raw questions, user IDs and channel IDs stay out of SCO. Service errors are visible and never trigger a silent fallback.
 - **Local SCO Community Edition** — on a disposable x86-64 Linux host with Node 24, Docker Compose v2, Git, Bash, curl, sha256sum, sudo and free loopback ports 52773 and 8000, run `npm ci` then `./scripts/setup-sco.sh`. The script clones the pinned backend and invokes its setup. It changes ownership of the local database directory, starts SCO Community 2026.1-1.7.3, unexpires starter accounts in that container, imports the [contest dataset](https://github.com/isc-chlangle/sc-developer-contest-setup), builds the cubes and loads simulated weather. Keep starter credentials on an isolated host. Set `SCO_URL=http://127.0.0.1:52773/rush/mcp` and `SCO_PASSWORD=SYS` in the local environment for either app. Stop with `docker compose -p samdispatch -f .runtime/sco-mcp/compose.yaml down`. The script is optional when using the public backend.
 
-The [SCO client](src/sco.ts) calls five read-only JSON-RPC tools on the stateless IRIS endpoint. They are `simulate_replenishment`, `next_lot`, `supplier_on_time`, `humidity_risk` and `list_issues`. It validates returned fields and drops order lists and raw issue descriptions. It expects the organizer's fixed snapshot and simulated warehouse feed.
+The [SCO client](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/sco.ts) calls five read-only JSON-RPC tools on the stateless IRIS endpoint. They are `simulate_replenishment`, `next_lot`, `supplier_on_time`, `humidity_risk` and `list_issues`. It validates returned fields and drops order lists and raw issue descriptions. It expects the organizer's fixed snapshot and simulated warehouse feed.
 
 ## Install the SCO component with IPM
 
@@ -116,7 +118,7 @@ Download [sam-in-slack-1.1.1.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/re
 zpm "load /tmp/sam-in-slack-1.1.1.tgz"
 ```
 
-Look for **Activate SUCCESS**. Run the [one-record check](docs/callbacks.md#install-the-sco-component-with-ipm) to verify Golden Oven Bakery returns one quick reply and a 15-minute median. Once the community registry lists the package, `zpm "install sam-in-slack"` is another installation option. The IPM package contains the IRIS calculation. The Slack listener runs separately. Docker setup loads the same module from source.
+Look for **Activate SUCCESS**. Run the [one-record check](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md#install-the-sco-component-with-ipm) to verify Golden Oven Bakery returns one quick reply and a 15-minute median. Once the community registry lists the package, `zpm "install sam-in-slack"` is another installation option. The IPM package contains the IRIS calculation. The Slack listener runs separately. Docker setup loads the same module from source.
 
 ## Verification
 
@@ -130,19 +132,19 @@ The preview is loopback-only. Do not expose it as a hosted Slack receiver. Its i
 
 ## License
 
-Sam in Slack is available under the [MIT License](LICENSE). The standalone demo includes notices for its bundled libraries. The [contest data](https://github.com/isc-chlangle/sc-developer-contest-setup) and InterSystems products come from their respective providers.
+Sam in Slack is available under the [MIT License](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/LICENSE). The standalone demo includes notices for its bundled libraries. The [contest data](https://github.com/isc-chlangle/sc-developer-contest-setup) and InterSystems products come from their respective providers.
 
 ## Bonus Table
 
 | Bonus Title | Proof | Added |
 | --- | --- | --- |
-| Docker Container Usage | [Sam Dockerfile](Dockerfile), [Compose configuration](compose.yaml), [SCO setup](scripts/setup-sco.sh) and [two-person verification](scripts/check-preview.ts). Follow [Run Sam and SCO with Docker](#run-sam-and-sco-with-docker). | + |
-| Build Your Own Dataset | [64 synthetic supplier callbacks](data/callbacks.json), [generator](scripts/callbacks.py) and [provenance](docs/callbacks.md#data-provenance-and-limits). Choose No ETA and open Follow-up. | + |
-| Business Intelligence Visualization | [Interactive Tableau report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) and [SCO export instructions](bi/README.md). Hold the lot to see why 50 packs still leave seven orders blocked. | + |
-| Embedded Python | [SamSlack.Callbacks](iris/SamSlack/Callbacks.cls) joins the new observations to shipments and suppliers in SC. [Verify four profiles](docs/callbacks.md#embedded-python-in-sco). | + |
-| IPM Package Deployment | [Published archive](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.1/sam-in-slack-1.1.1.tgz), [module](module.xml) and [installation and verification](#install-the-sco-component-with-ipm). | + |
-| Online Demo | [Open Sam](https://xuefeng-zhu.github.io/sam-in-slack/) and [try a handoff](#try-a-handoff-in-90-seconds). Recorded SCO responses, simulated Slack users, no credentials. | + |
-| Implement an InterSystems Community Idea | [DPI-I-1077](https://ideas.intersystems.com/ideas/DPI-I-1077). [Inbound and outbound PyProd adapters](pyprod/dispatch.py) deliver SCO callback scores to Sam so the team can choose a backup supplier. [Run the transfer test](docs/callbacks.md#two-file-adapters-with-pyprod). | + |
+| Docker Container Usage | [Sam Dockerfile](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/Dockerfile), [Compose configuration](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/compose.yaml), [SCO setup](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/scripts/setup-sco.sh) and [two-person verification](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/scripts/check-preview.ts). Follow [Run Sam and SCO with Docker](https://github.com/Xuefeng-Zhu/sam-in-slack#run-sam-and-sco-with-docker). | + |
+| Build Your Own Dataset | [64 synthetic supplier callbacks](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/data/callbacks.json), [generator](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/scripts/callbacks.py) and [provenance](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md#data-provenance-and-limits). Choose No ETA and open Follow-up. | + |
+| Business Intelligence Visualization | [Interactive Tableau report](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) and [SCO export instructions](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/bi/README.md). Hold the lot to see why 50 packs still leave seven orders blocked. | + |
+| Embedded Python | [SamSlack.Callbacks](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/iris/SamSlack/Callbacks.cls) joins the new observations to shipments and suppliers in SC. [Verify four profiles](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md#embedded-python-in-sco). | + |
+| IPM Package Deployment | [Published archive](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.1/sam-in-slack-1.1.1.tgz), [module](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/module.xml) and [installation and verification](https://github.com/Xuefeng-Zhu/sam-in-slack#install-the-sco-component-with-ipm). | + |
+| Online Demo | [Open Sam](https://xuefeng-zhu.github.io/sam-in-slack/) and [try a handoff](https://github.com/Xuefeng-Zhu/sam-in-slack#try-a-handoff-in-90-seconds). Recorded SCO responses, simulated Slack users, no credentials. | + |
+| Implement an InterSystems Community Idea | [DPI-I-1077](https://ideas.intersystems.com/ideas/DPI-I-1077). [Inbound and outbound PyProd adapters](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/pyprod/dispatch.py) deliver SCO callback scores to Sam so the team can choose a backup supplier. [Run the transfer test](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md#two-file-adapters-with-pyprod). [Golden Oven to Harvest Hollow](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/clean-install.md) on two verified deliveries. | + |
 | Find a Bug in Supply Chain Orchestrator | [#98](https://github.com/intersystems-community/sco-bug-reports/issues/98) reproduces missing inventory response schemas in the SCO Data API reference. [#99](https://github.com/intersystems-community/sco-bug-reports/issues/99) reproduces invalid required fields in the Scenario Analysis reference. Both include standalone validation steps for SCO 2026.1. | + |
 
 These eight categories total up to 22 points, subject to organizer review. The [SCO MCP dependency](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b) supplies the existing analytics and data integration. The [contest requirements](https://community.intersystems.com/post/intersystems-programming-contest-holiday-rush-supply-chain) and [bonus rules](https://community.intersystems.com/post/technology-bonuses-intersystems-programming-contest-holiday-rush-supply-chain) govern eligibility.

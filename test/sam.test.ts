@@ -56,6 +56,8 @@ test("Monday rejects the lot with exactly 21 days remaining", async () => {
 test("stock availability and inspection effects come from the snapshot", async () => {
   const trial = await read("What if 20 packs arrive?");
   assert.equal(trial.progress?.ready, 127);
+  assert.match(trial.body!, /Ship-date priority/);
+  assert.match(trial.rows[1].title, /129 ready with the SCO Sheets policy/);
   assert.match(trial.rows[0].title, /10 more/);
   const held = await ask(jordan, click(trial, "Test a hold"));
   assert.equal(held.progress?.ready, 124);

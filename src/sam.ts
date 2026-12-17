@@ -231,7 +231,7 @@ export function assistant(
             title: "Monday · Ready from usable stock",
             progress: progress(usable),
             body: projected
-              ? `If ${packs} packs arrive in time, ${projected.ready} of ${projected.orders} orders would be ready. ${projected.blocked ? projected.blocked + " would remain blocked." : "All orders covered."}`
+              ? `By ship date, if ${packs} packs arrive in time, ${projected.ready} of ${projected.orders} orders would be ready. ${projected.blocked ? projected.blocked + " would remain blocked." : "All orders covered."}`
               : "No inbound packs counted. Record a supplier outcome to compare the plan.",
             rows: [
               {
@@ -603,7 +603,7 @@ export function assistant(
               "Monday with +" + q.packs + " packs" + (lot ? " and a hold" : ""),
             progress: progress(p),
             body:
-              "Simulation only. Assumes usable candy cane packs arrive before packing." +
+              "Ship-date priority · Earliest commitments first, then order ID. Assumes delivery before packing." +
               (!q.hold && db.held(scope)
                 ? " This comparison excludes the active shift hold."
                 : ""),
@@ -643,9 +643,9 @@ export function assistant(
                       icon: "info" as const,
                       title:
                         best.ready +
-                        " ready if prior allocations are protected",
+                        " ready with the SCO Sheets policy",
                       detail:
-                        "Keep stock-only orders, then maximize remaining complete orders.",
+                        "Protect stock-only orders, then fill the smallest shortages first. Older orders can move back.",
                     },
                   ]
                 : []),

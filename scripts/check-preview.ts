@@ -45,6 +45,13 @@ assert.match(followup.rows[0].detail, /5\/16 within 30 min/);
 assert.match(followup.rows[1].detail, /13\/16 within 30 min/);
 if (process.env.SAM_CALLBACK_FILE)
   assert.match(followup.body!, /IRIS callbacks/);
+if (process.env.SAM_SCORECARD === "delivered.json")
+  assert.match(followup.body!, /IRIS callbacks via PyProd/);
+const policy = await ask(jordan, { text: "+20" });
+assert.equal(policy.progress?.ready, 127);
+assert.match(policy.body!, /Ship-date priority/);
+assert.match(policy.rows[1].title, /129 ready/);
+console.log("20 packs · ship-date priority 127 · SCO Sheets 129");
 const owned = await click(jordan, brief, "Claim call");
 await click(jordan, owned, "Expect 50");
 const log = await ask(riley, { text: "log" });
