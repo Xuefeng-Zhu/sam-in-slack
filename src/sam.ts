@@ -3,7 +3,7 @@ import { overdue, humidityAlert } from "./alerts.ts";
 import { parse } from "./commands.ts";
 import { friday, monday, MissingSample, site, type Warehouse } from "./sco.ts";
 import {
-  ShiftLog,
+  type ShiftState,
   activeMinutes,
   timeoutMinutes,
   options,
@@ -26,6 +26,7 @@ export type Card = {
 export type Input = { text: string } | { action: string };
 const btn = (label: string, value: string): Button => ({ label, value });
 const brief = btn("Monday brief", "brief"),
+  dashboard = btn("Shift dashboard", "dashboard"),
   log = btn("Shift log", "log"),
   call = btn("Supplier calls", "calls"),
   inspect = btn("Inspect", "humidity");
@@ -45,6 +46,12 @@ const help: Card = {
       title: "Monday brief",
       detail: "Check committed orders and see the next three actions.",
       button: brief,
+    },
+    {
+      icon: "plan",
+      title: "Shift dashboard",
+      detail: "Compare usable stock with expected deliveries and active holds.",
+      button: dashboard,
     },
     {
       icon: "lot",
@@ -89,7 +96,7 @@ function progress({ ready, orders, blocked }: NonNullable<Card["progress"]>) {
 }
 export function assistant(
   { sco, mode }: { sco: Warehouse; mode: string },
-  db: ShiftLog,
+  db: ShiftState,
   target?: InspectionTarget,
 ) {
   const inspection = inspections(db, sco, target);
@@ -135,6 +142,7 @@ export function assistant(
         ...buttons("call"),
         ...buttons("inspection"),
         btn("Test shift plan", "forecast"),
+        dashboard,
         brief,
       ];
       return {
@@ -185,6 +193,91 @@ export function assistant(
           return help;
         case "log":
           return shift();
+        case "dashboard": {
+          const [stock, lot, weather, suppliers] = await Promise.all([
+            sco.plan(),
+            sco.lot(),
+            sco.weather(),
+            sco.suppliers(),
+          ]);
+          const { packs, hold } = assumptions();
+          const pick = lot.lot;
+          if (hold && !pick) throw Error("Held lot unavailable");
+          const heldId = hold ? pick!.id : "";
+          const [usable, projected] = await Promise.all([
+            hold ? sco.plan(0, heldId) : stock,
+            packs ? sco.plan(packs, heldId) : undefined,
+          ]);
+          const current = assumptions();
+          if (current.hold !== hold || current.packs !== packs)
+            return shift(
+              "The shift changed while SCO was calculating. Refresh the dashboard.",
+            );
+          const priority = stock.calls[0];
+          const lowest = suppliers[0];
+          return {
+            title: "Monday · Ready from usable stock",
+            progress: progress(usable),
+            body: projected
+              ? `If ${packs} packs arrive in time, ${projected.ready} of ${projected.orders} orders would be ready. ${projected.blocked ? projected.blocked + " would remain blocked." : "All orders covered."}`
+              : "No inbound packs counted. Record a supplier outcome to compare the plan.",
+            rows: [
+              {
+                icon: "call",
+                title: priority
+                  ? priority.name +
+                    " · " +
+                    priority.overdue_days +
+                    " days overdue"
+                  : "No priority call",
+                detail:
+                  status("call") +
+                  (priority
+                    ? " · " + priority.packs + " packs in transit"
+                    : ""),
+                button: call,
+              },
+              {
+                icon: "info",
+                title: lowest
+                  ? lowest.name + " · " + lowest.percent + "% on time"
+                  : "No receipt history",
+                detail: lowest
+                  ? `Lowest supplier rate · ${lowest.on_time} of ${lowest.received} receipts`
+                  : "No supplier KPI available.",
+                button: btn("Supplier KPI", "rates"),
+              },
+              {
+                icon: "lot",
+                title: hold
+                  ? "PART004 on hold · Do not pick"
+                  : pick
+                    ? "PART004 · " + pick.quantity + " eligible units"
+                    : "No eligible PART004 lot",
+                detail: hold
+                  ? `${stock.ready - usable.ready} fewer ready now` +
+                    (projected
+                      ? ` · ${projected.ready_without_hold - projected.ready} fewer if ${packs} packs arrive`
+                      : "")
+                  : pick
+                    ? "Expires " +
+                      date(pick.expiry, true) +
+                      " · Over 21 days remaining"
+                    : "Review the shipping cutoff.",
+                button: hold ? log : btn("View lot", "lot"),
+              },
+              {
+                icon: "humidity",
+                title: `${weather.peak.humidity}% peak · ${weather.high.length} days above ${weather.threshold}%`,
+                detail: `${weather.open.length} open issues · ${status("inspection")}`,
+                button: inspect,
+              },
+            ],
+            buttons: hold
+              ? [btn("Refresh", "dashboard")]
+              : [log, btn("Refresh", "dashboard")],
+          };
+        }
         case "brief": {
           const [p, l, w] = await Promise.all([
             sco.plan(),
@@ -200,10 +293,10 @@ export function assistant(
             progress: progress(p),
             ...(hold || packs
               ? {
-                  body: "Stock only. See the shift plan for recorded changes.",
-                  buttons: [btn("Test shift plan", "forecast"), log],
+                  body: "Stock only. See the shift dashboard for usable stock and expected deliveries.",
+                  buttons: [btn("Test shift plan", "forecast"), dashboard, log],
                 }
-              : {}),
+              : { buttons: [dashboard] }),
             rows: [
               {
                 icon: "call",

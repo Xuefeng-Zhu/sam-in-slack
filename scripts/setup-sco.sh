@@ -6,7 +6,14 @@ if [[ $(uname -sm) != "Linux x86_64" ]]; then
   echo "The SCO container needs x86-64 Linux. Use npm start for replay on this machine." >&2
   exit 1
 fi
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != --docker ) ]]; then
+  echo "Usage: ./scripts/setup-sco.sh [--docker]" >&2
+  exit 2
+fi
 docker compose version
+if [[ ${1:-} == --docker ]]; then
+  docker compose build preview
+fi
 revision=9950f1372e3ac66295ab3f3f90287aed64151a6b
 backend=.runtime/sco-mcp
 mkdir -p .runtime
@@ -23,5 +30,12 @@ fi
   export COMPOSE_PROJECT_NAME=samdispatch
   ./setup.sh
 )
+if [[ ${1:-} == --docker ]]; then
+  docker compose run --rm --no-deps preview node scripts/verify.ts
+  docker compose up -d --wait preview
+  docker compose exec -T preview node scripts/check-preview.ts
+  echo "Sam in Slack at http://127.0.0.1:${SAM_PREVIEW_PORT:-4178}/"
+  exit 0
+fi
 SCO_URL=http://127.0.0.1:52773/rush/mcp SCO_PASSWORD="${SCO_PASSWORD:-SYS}" npm run check:live
 echo 'For the local preview, run SCO_URL=http://127.0.0.1:52773/rush/mcp SCO_PASSWORD=SYS npm start'

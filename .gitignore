@@ -4,3 +4,5 @@ web/dist/
 !.env.example
 .runtime/
 .DS_Store
+
+outputs/

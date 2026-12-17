@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import bolt from "@slack/bolt";
 import { message, register } from "../src/bolt.ts";
 import { assistant } from "../src/sam.ts";
-import { ShiftLog } from "../src/shift.ts";
+import { ShiftLog } from "../src/sqlite.ts";
 import { replay, warehouse } from "../src/sco.ts";
 
 test("Slack shift log avoids emoji timestamps and long action rows", async () => {

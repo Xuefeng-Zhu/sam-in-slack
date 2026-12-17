@@ -10,7 +10,7 @@
       {
         "command": "/sam",
         "description": "Get a dispatch brief or check the warehouse shift log",
-        "usage_hint": "[brief | lot PART004 | calls | humidity | alerts | +20 | log | help]",
+        "usage_hint": "[brief | dashboard | lot PART004 | calls | humidity | alerts | +20 | log | help]",
         "should_escape": true
       }
     ]

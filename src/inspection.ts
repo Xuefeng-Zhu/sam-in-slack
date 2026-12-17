@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { friday, site, type Warehouse } from "./sco.ts";
-import type { Context, ShiftLog } from "./shift.ts";
+import type { Context, ShiftState } from "./shift.ts";
 import type { Card } from "./sam.ts";
 
 export type InspectionTarget = {
@@ -66,7 +66,7 @@ const back = [
   { label: "Shift log", value: "log" },
 ];
 export function inspections(
-  db: ShiftLog,
+  db: ShiftState,
   sco: Warehouse,
   target?: InspectionTarget,
 ) {

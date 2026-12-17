@@ -2,19 +2,47 @@
 
 ## TL;DR
 
-Type `/sam` to see which supplier to call, which lot to pick and when to check dry storage. One teammate claims the call. Another flags a lot for inspection. **Test shift plan** combines their updates and shows how many orders the team can pack by Monday.
+Type `/sam` to choose the first supplier to call and the next lot to pick. Open `/sam dashboard` to see how many of Monday’s 140 orders are ready now and how many depend on a promised delivery. In the CrunchCo scenario, 117 are ready from stock. A 50-pack delivery covers all 140 only if the gingerbread lot passes inspection. With that lot on hold, 133 would be ready.
 
-Run `npm ci` and `npm start` with Node.js 24. Open [the interactive Slack preview](http://127.0.0.1:4178) to try both roles without credentials. For real Slack, use the [app manifest](manifest.json) and [Socket Mode setup](#run-in-slack). The preview starts with recorded SCO results. Slack queries SCO MCP by default. Scheduled posts and local SCO issue closure are separate opt-ins.
+Run `npm ci` and `npm start` with Node.js 24, then open [the interactive preview](http://127.0.0.1:4178). Or run `./scripts/setup-sco.sh --docker` on an isolated x86-64 Linux machine to start a fresh SCO instance and Sam together. Neither preview needs a Slack account. See the [reviewer guide](docs/review.md) and [real Slack setup](#run-in-slack).
+
+## Choose a review path
+
+| Goal | How to start | Data and scope |
+| --- | --- | --- |
+| Try the handoff offline | With Node.js 24, run `npm ci` then `npm run demo`. Open `outputs/Sam-in-Slack.html` in a browser. | Self-contained replay of recorded SCO responses. Each tab has its own shift. |
+| Inspect the real SCO calculations | Follow [Docker setup](#run-sam-and-sco-with-docker) below. | A fresh local SCO database, weather integration, supplier cube, KPIs, dashboard and Sam preview. |
+| Use slash commands and buttons | Follow [Run in Slack](#run-in-slack). | Real Slack, the public read-only SCO endpoint by default, and a persistent shift log per conversation. |
+
+## Run Sam and SCO with Docker
+
+Use a disposable x86-64 Linux machine with Docker Engine, Docker Compose v2 supporting `--wait`, Git, Bash, curl, sha256sum and sudo or root access. Allow outbound downloads from GitHub, Docker Hub, npm and InterSystems. Reserve loopback ports 4178, 52773 and 8000. The setup changes ownership of the new database directory and enables starter accounts in the SCO container. Keep these services private.
+
+```bash
+git clone https://github.com/Xuefeng-Zhu/sam-in-slack.git
+cd sam-in-slack
+./scripts/setup-sco.sh --docker
+```
+
+If you already have a source archive, run the last command from its root. The script builds the [Sam image](Dockerfile), installs the [pinned SCO stack](scripts/setup-sco.sh), imports the contest snapshot and checks five tools. It runs a two-person test through the [preview service](compose.yaml). Wait for the line starting with `Verified 117 from stock`. Open [Sam](http://127.0.0.1:4178/) on the host. The footer should say **SCO MCP**. For a remote Linux host, forward port 4178 over SSH. Set `SAM_PREVIEW_PORT` before setup to use a different preview port.
+
+The preview container runs as the Node user on a read-only filesystem. It uses Linux host networking to reach the loopback gateway. It receives no Slack tokens. To repeat the checks and then stop both services while retaining the local database, run these commands from the project root.
+
+```bash
+docker compose exec -T preview node scripts/check-preview.ts
+docker compose down
+docker compose -p samdispatch -f .runtime/sco-mcp/compose.yaml down
+```
 
 ## Try a handoff in 90 seconds
 
 1. Open the preview. The **Monday dispatch** brief shows 117 of 140 committed orders ready from stock. The first call is Cocoa Ridge Chocolatiers. Its 440-pack shipment is two days overdue and the warehouse needs 50 usable candy cane packs.
 2. Click **Claim call**, then **Expect 50**. Select **Test shift plan**. All 140 orders are ready if those packs arrive in time.
 3. Use the Jordan Lee menu at the bottom of the sidebar to switch to **Riley Chen**. On a phone, open the menu at top left first. Riley sees Jordan's outcome and cannot change it.
-4. Select **Claim inspection**, then **Flag hold**. Select **Test shift plan** again. Only 133 orders are ready. The hold excludes 50 gingerbread units from a different component of the baskets. Seven orders need that stock.
-5. Ask **Which lot ships Monday?** Sam warns about the hold. Reopen the inspection and record **Passed** in the shift log to see the pick again. The reset icon starts a new preview session.
+4. Select **Claim inspection**, then **Flag hold**. Open **Shift dashboard**. It shows 116 orders ready from usable stock and 133 if the 50 packs arrive. The hold excludes 50 gingerbread units from a different component of the baskets. Seven orders need that stock.
+5. Ask **Which lot ships Monday?** Sam warns about the hold. Reopen the inspection and record **Passed** in the shift log. The dashboard returns to 117 ready now and 140 if the delivery arrives. The reset icon starts a new preview session.
 
-The preview simulates a Slack interaction, including the people and message time. It displays one exchange at a time. A reload starts a new session. Its shift log is in memory and separate from the installed app. Both use the same [command parser](src/commands.ts), [decision logic](src/sam.ts) and [ownership rules](src/shift.ts).
+The preview simulates a Slack interaction, including the people and message time. It displays one exchange at a time. A reload starts a new session. Its shift log is in memory and separate from the installed app. The preview clock starts at 8:30 AM Eastern on December 11, 2026. Shift events use UTC. Both use the same [command parser](src/commands.ts), [decision logic](src/sam.ts) and [ownership rules](src/shift.ts).
 
 ### Try an overdue inspection
 
@@ -25,6 +53,7 @@ Start fresh, then choose **Inspect → Claim inspection → Dispatch alerts**. C
 | Ask | What Sam checks |
 | --- | --- |
 | `/sam Which lot should I pick and who should I call?` | The Monday brief combines stock, supplier, lot and humidity data. |
+| `/sam dashboard` | Compare current and projected orders, the priority shipment, supplier KPI, lot status and humidity on one screen. |
 | `/sam lot PART004 today` | On the Dec 11 snapshot, the 93-unit lot expiring Jan 4 qualifies. Choose **Check Monday** to see the cutoff change. |
 | `/sam lot PART004 Monday` | On Dec 14, exactly 21 days remain on that lot. Pick the next one, 50 units expiring Jan 14, unless flagged. |
 | `/sam Who should I call?` | Rank inbound shipments by whole orders unblocked, then due date and shipment ID. Alternatives overlap. |
@@ -79,16 +108,15 @@ The [SCO client](src/sco.ts) calls five read-only JSON-RPC tools on the stateles
 - `npm test` exercises a simulated Bolt receiver, private responses, stale buttons, persistence, simultaneous claims, team isolation, holds, date boundaries, scheduler restarts, takeovers and mocked closure receipts.
 - `npm run build` type-checks the project and builds the preview.
 - `npm run check:live` checks five tools against the public demo or the configured SCO endpoint.
+- `node scripts/check-preview.ts --replay` exercises both roles against a running local replay preview. Omit `--replay` for a fresh live SCO instance.
 - `npm run capture` replaces the recorded dataset with a new projection from the public demo. Review the diff before distributing.
 
 The preview is loopback-only. Do not expose it as a hosted Slack receiver. Its identity switcher is for demonstration.
 
 ## Bonus Table
 
-| Capability | Evidence | Scope |
+| Bonus Title | Proof | Added |
 | --- | --- | --- |
-| Slack integration | [Bolt adapter](src/bolt.ts), [manifest](manifest.json), [receiver test](test/bolt.test.ts) | Original application |
-| Interactive shift coordination | [SQLite ownership log](src/shift.ts), [combined scenarios](src/sam.ts) | Original application |
-| SCO Community, Docker, native BI, Issue Management and Data Integration | [Pinned setup](scripts/setup-sco.sh), [upstream implementation](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b/src/Rush) | Existing dependency |
+| Docker Container Usage | [Sam Dockerfile](Dockerfile), [Compose configuration](compose.yaml), [SCO setup](scripts/setup-sco.sh) and [two-person verification](scripts/check-preview.ts). Follow [Run Sam and SCO with Docker](#run-sam-and-sco-with-docker). | |
 
-No bonus points are assumed for reuse. See the [organizer's requirements](https://community.intersystems.com/post/intersystems-programming-contest-holiday-rush-supply-chain).
+This entry claims only the Docker integration above for review. The [SCO MCP dependency](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b) supplies the existing analytics and data integration. The [contest requirements](https://community.intersystems.com/post/intersystems-programming-contest-holiday-rush-supply-chain) and [bonus rules](https://community.intersystems.com/post/technology-bonuses-intersystems-programming-contest-holiday-rush-supply-chain) govern eligibility.

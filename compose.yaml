@@ -1,0 +1,19 @@
+name: sam-review
+services:
+  preview:
+    build: .
+    # The pinned SCO gateway listens only on the Linux host's loopback.
+    network_mode: host
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      SCO_URL: http://127.0.0.1:52773/rush/mcp
+      SCO_PASSWORD: ${SCO_PASSWORD:-SYS}
+      PORT: ${SAM_PREVIEW_PORT:-4178}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 4

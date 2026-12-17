@@ -1,10 +1,11 @@
+import type { ShiftLog } from "./sqlite.ts";
 import { z } from "zod";
 import {
   activeMinutes,
   tasks,
   timeoutMinutes,
   type Task,
-  type ShiftLog,
+  type ShiftState,
 } from "./shift.ts";
 import { site, type Warehouse } from "./sco.ts";
 import type { assistant, Card } from "./sam.ts";
@@ -49,7 +50,7 @@ export function notificationTarget(env: NodeJS.ProcessEnv) {
 export type Schedule = NonNullable<ReturnType<typeof notificationTarget>>;
 type Send = (card: Card) => Promise<void>;
 const log = { label: "Open shift log", value: "log" };
-export function overdue(db: ShiftLog, scope: string, task: Task) {
+export function overdue(db: ShiftState, scope: string, task: Task) {
   const entry = db.last(scope, task);
   const age = activeMinutes(entry, db.now());
   if (!entry || age === null || age < 30) return;

@@ -12,7 +12,8 @@
     "slack": "node --env-file-if-exists=.env src/slack.ts",
     "test": "node --test test/*.test.ts",
     "capture": "node --env-file-if-exists=.env scripts/capture.ts",
-    "check:live": "node --env-file-if-exists=.env scripts/verify.ts"
+    "check:live": "node --env-file-if-exists=.env scripts/verify.ts",
+    "demo": "node scripts/offline.mjs"
   },
   "dependencies": {
     "@slack/bolt": "^5.2.1",

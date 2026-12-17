@@ -5,7 +5,7 @@ import { announcement } from "../src/bolt.ts";
 import { inspectionTarget, type InspectionTarget } from "../src/inspection.ts";
 import { assistant, type Card } from "../src/sam.ts";
 import { demo, friday, replay, site, warehouse } from "../src/sco.ts";
-import { ShiftLog } from "../src/shift.ts";
+import { ShiftLog } from "../src/sqlite.ts";
 import { previewSession } from "../src/simulation.ts";
 
 const scope = "T001/C001",
@@ -261,6 +261,28 @@ test("preview clock and simulated closures are isolated and do not alter the sha
     (await second.run("Jordan Lee", { text: "humidity" })).body!,
     /3 days.*3 open/,
   );
-  first.close();
-  second.close();
+});
+
+test("preview preserves holds and task revision checks beyond eight timeline entries", async () => {
+  const demo = previewSession(data);
+  const act = (action: string, user = "Jordan Lee") =>
+    demo.run(user, { action });
+  await act("inspection:claim:0");
+  await act("inspection:hold:1");
+  await act("inspection:reopen:2");
+  await act("inspection:release:3");
+  for (let i = 0; i < 10; i += 2) {
+    await act("call:claim:" + i);
+    await act("call:release:" + (i + 1));
+  }
+  const latest = await act("log");
+  assert.equal(latest.rows.length, 8);
+  assert.ok(latest.rows.every((row) => row.icon === "call"));
+  assert.match((await act("lot")).title, /hold/);
+  assert.match((await act("inspection:claim:0")).body!, /No change/);
+  await act("inspection:claim:4", "Riley Chen");
+  assert.match((await act("inspection:clear:5")).body!, /No change/);
+  assert.match((await act("lot")).title, /hold/);
+  await act("inspection:clear:5", "Riley Chen");
+  assert.match((await act("lot")).title, /Pick/);
 });

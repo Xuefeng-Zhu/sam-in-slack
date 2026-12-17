@@ -5,7 +5,7 @@ import { inspectionTarget } from "./inspection.ts";
 import { register, announcement } from "./bolt.ts";
 import { assistant } from "./sam.ts";
 import { source, demo } from "./sco.ts";
-import { ShiftLog } from "./shift.ts";
+import { ShiftLog } from "./sqlite.ts";
 
 const { SLACK_BOT_TOKEN: token, SLACK_APP_TOKEN: appToken } = process.env;
 if (!token || !appToken) {

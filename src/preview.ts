@@ -53,7 +53,6 @@ createServer(async (req, res) => {
       if (!ask) {
         if (sessions.size >= 32) {
           const oldest = sessions.keys().next().value!;
-          sessions.get(oldest)?.close();
           sessions.delete(oldest);
         }
         ask = previewSession(data);

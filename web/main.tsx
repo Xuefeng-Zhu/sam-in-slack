@@ -4,6 +4,7 @@ import {
   Bell,
   Box,
   Calendar,
+  ChartColumn,
   ChevronDown,
   CircleHelp,
   Database,
@@ -27,9 +28,12 @@ import type { Card, Input } from "../src/sam.ts";
 import type { Button } from "../src/shift.ts";
 import "./style.css";
 
+const offline = import.meta.env.MODE === "offline";
+const warehouseArt = import.meta.env.VITE_WAREHOUSE_ART || "/warehouse.png";
 const users = ["Jordan Lee", "Riley Chen"];
 const shortcuts = [
   { label: "Monday brief", icon: Calendar },
+  { label: "Shift dashboard", icon: ChartColumn },
   { label: "Pick a lot", icon: Box },
   { label: "Supplier calls", icon: Phone },
   { label: "Humidity", icon: Droplet },
@@ -123,11 +127,22 @@ function App() {
   const [user, setUser] = useState(users[0]);
   const [question, setQuestion] = useState("Monday brief");
   const [draft, setDraft] = useState("");
-  const [card, setCard] = useState<Card>();
+  const [card, setCard] = useState<Card & { previewAt?: number }>();
+  const when = new Date(card?.previewAt ?? "2026-12-11T13:30:00Z");
+  const time = when.toLocaleTimeString("en-US", {
+    timeZone: "America/New_York",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const date = when.toLocaleDateString("en-US", {
+    timeZone: "America/New_York",
+    dateStyle: "full",
+  });
   const [loading, setLoading] = useState(false);
   const [menu, setMenu] = useState(false),
     [people, setPeople] = useState(false);
-  const [log, setLog] = useState(false);
+  const log = card?.title === "Shift log";
+  const dashboard = card?.title === "Monday · Ready from usable stock";
   const reset = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const session = useRef(crypto.randomUUID());
@@ -139,13 +154,14 @@ function App() {
     setPeople(false);
     setQuestion(label);
     setCard(undefined);
-    const isLog =
-      "action" in input
-        ? input.action.includes(":") || input.action === "log"
-        : /^(?:\/sam )?(?:log|shift log|handoff|shift)$/i.test(input.text);
-    setLog(isLog);
     scroller.current?.scrollTo({ top: 0 });
     try {
+      if (offline) {
+        const { answer } = await import("./offline.ts");
+        const reply = await answer(session.current, as, input);
+        if (id === seq.current) setCard(reply);
+        return;
+      }
       const res = await fetch("/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -158,7 +174,9 @@ function App() {
       if (id === seq.current)
         setCard({
           title: "Preview unavailable",
-          body: "Check that the local server is running, then retry.",
+          body: offline
+            ? "Reload to start a new replay."
+            : "Check that the local server is running, then retry.",
           rows: [],
           buttons: [{ label: "Retry brief", value: "brief" }],
         });
@@ -209,7 +227,7 @@ function App() {
         <nav>
           <h3>Workspace</h3>
           <button
-            className={log ? "" : "selected"}
+            className={log || dashboard ? "" : "selected"}
             onClick={() => run("Monday brief")}
           >
             <Hash />
@@ -224,14 +242,20 @@ function App() {
           </button>
           <h3>Ask Sam</h3>
           {shortcuts.map(({ icon: Icon, label, query }) => (
-            <button key={label} onClick={() => run(query ?? label)}>
+            <button
+              key={label}
+              className={
+                dashboard && label === "Shift dashboard" ? "selected" : ""
+              }
+              onClick={() => run(query ?? label)}
+            >
               <Icon />
               {label}
             </button>
           ))}
         </nav>
         <div className="art">
-          <img src="/warehouse.png" alt="" />
+          <img src={warehouseArt} alt="" />
         </div>
         <div className="profile">
           {people && (
@@ -279,7 +303,7 @@ function App() {
           </h1>
           <span className="preview">
             <Eye />
-            Slack preview
+            {offline ? "Offline replay" : "Slack preview"}
           </span>
           <button
             aria-label="Command help"
@@ -298,14 +322,14 @@ function App() {
         </header>
         <div className="feed" ref={scroller}>
           <div className="date">
-            <span>Friday, December 11, 2026</span>
+            <span>{date}</span>
           </div>
           <div className="message">
             <Avatar user={user} />
             <div>
               <div className="sender">
                 {user}
-                <time>8:30 AM</time>
+                <time>{time}</time>
               </div>
               <div className="question">
                 <b>/sam</b> {question}
@@ -319,7 +343,7 @@ function App() {
             <div className="answer">
               <div className="sender">
                 Sam<span className="app">APP</span>
-                <time>8:30 AM</time>
+                <time>{time}</time>
                 <small>
                   <Lock />
                   Only visible to you

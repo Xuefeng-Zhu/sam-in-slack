@@ -1,7 +1,14 @@
 export type Query =
   | {
       kind:
-        "brief" | "calls" | "rates" | "humidity" | "log" | "alerts" | "help";
+        | "brief"
+        | "dashboard"
+        | "calls"
+        | "rates"
+        | "humidity"
+        | "log"
+        | "alerts"
+        | "help";
     }
   | { kind: "lot"; product: string; friday: boolean }
   | { kind: "plan"; packs: number; hold: boolean };
@@ -15,11 +22,13 @@ export function parse(text: string): Query {
     .replace(/\s+/g, " ");
   if (
     !q ||
-    /^(brief|monday|monday brief|dispatch|status|dashboard|what should i do first)$/.test(
+    /^(brief|monday|monday brief|dispatch|status|what should i do first)$/.test(
       q,
     )
   )
     return { kind: "brief" };
+  if (/^(dashboard|shift dashboard|warehouse dashboard)$/.test(q))
+    return { kind: "dashboard" };
   if (/^(alerts|notifications)$/.test(q)) return { kind: "alerts" };
   if (/^(log|shift log|handoff|shift)$/.test(q)) return { kind: "log" };
   if (

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { assistant, type Card } from "../src/sam.ts";
 import { parse } from "../src/commands.ts";
-import { ShiftLog } from "../src/shift.ts";
+import { ShiftLog } from "../src/sqlite.ts";
 import { warehouse, replay, friday, monday } from "../src/sco.ts";
 import { message } from "../src/bolt.ts";
 const data = { mode: "Replay", sco: warehouse(replay()) };
@@ -206,4 +206,53 @@ test("a hold survives reopening, release and reassignment until a passed inspect
   );
   assert.ok(db.apply(riley, "inspection:clear:5"));
   assert.match((await command(jordan, { text: "lot" })).title, /Pick/);
+});
+
+test("dashboard separates usable stock, conditional receipts and the hold's marginal impact", async () => {
+  const db = new ShiftLog();
+  const run = assistant(data, db);
+  const view = () => run(jordan, { text: "/sam dashboard" });
+  const baseline = await view();
+  assert.equal(baseline.progress?.ready, 117);
+  assert.match(baseline.rows[0].title, /Cocoa Ridge/);
+  assert.match(baseline.rows[1].title, /North Pole.*55.6%/);
+  assert.match(baseline.rows[3].title, /89%.*3 days above 75%/);
+  assert.ok(db.apply(jordan, "call:claim:0"));
+  assert.ok(db.apply(jordan, "call:full:1"));
+  const inbound = await view();
+  assert.equal(inbound.progress?.ready, 117);
+  assert.match(inbound.body!, /140 of 140/);
+  assert.ok(db.apply(riley, "inspection:claim:0"));
+  assert.ok(db.apply(riley, "inspection:hold:1"));
+  const held = await run(riley, click(inbound, "Refresh"));
+  assert.equal(held.progress?.ready, 116);
+  assert.match(held.body!, /133 of 140/);
+  assert.match(held.rows[2].detail, /1 fewer ready now.*7 fewer if 50/);
+  assert.match(held.rows[3].detail, /Riley/);
+  assert.doesNotMatch(JSON.stringify(held), /View lot/);
+  assert.equal(
+    (await run({ ...jordan, scope: "another" }, { text: "Shift dashboard" }))
+      .progress?.ready,
+    117,
+  );
+  db.db.close();
+});
+
+test("dashboard discards a forecast when the incoming quantity changes during calculation", async () => {
+  const db = new ShiftLog();
+  db.apply(jordan, "call:claim:0");
+  db.apply(jordan, "call:full:1");
+  const sco = {
+    ...data.sco,
+    async plan(n = 0, id = "") {
+      if (n) db.apply(jordan, "call:reopen:2");
+      return data.sco.plan(n, id);
+    },
+  };
+  const reply = await assistant({ mode: "test", sco }, db)(jordan, {
+    action: "dashboard",
+  });
+  assert.match(reply.body!, /shift changed/);
+  assert.equal(reply.progress, undefined);
+  db.db.close();
 });

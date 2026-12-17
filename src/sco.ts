@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import snapshotData from "../data/snapshot.json" with { type: "json" };
 import { z } from "zod";
 
 export const site = "LOC-WARE-001",
@@ -95,9 +95,7 @@ type Transport = (tool: Tool, args: Args) => Promise<unknown>;
 export class MissingSample extends Error {}
 export const key = (tool: Tool, args: Args) => JSON.stringify([tool, args]);
 export function replay(): Transport {
-  const records = JSON.parse(
-    readFileSync(new URL("../data/snapshot.json", import.meta.url), "utf8"),
-  );
+  const records: Record<string, unknown> = snapshotData;
   return async (tool, args) => {
     const record = records[key(tool, args)];
     if (!record) throw new MissingSample();
