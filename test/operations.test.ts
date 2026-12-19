@@ -286,3 +286,36 @@ test("preview preserves holds and task revision checks beyond eight timeline ent
   await act("inspection:clear:5", "Riley Chen");
   assert.match((await act("lot")).title, /Pick/);
 });
+
+test("morning brief prioritizes ownership, backup, humidity and an active hold", async () => {
+  let now = eight;
+  const db = new ShiftLog(":memory:", () => now);
+  const ask = assistant(data, db);
+  const brief = () => ask(other, { text: "/sam brief" });
+  const start = await brief();
+  assert.match(start.body!, /Call Cocoa Ridge.*50 usable/);
+  assert.equal(start.progress?.blocked, 23);
+  assert.ok(db.apply(owner, "call:claim:0"));
+  assert.match((await brief()).body!, /Claim the dry storage inspection/);
+  now += 30 * minute;
+  assert.match((await brief()).body!, /Golden Oven.*50/);
+  assert.ok(db.apply(owner, "call:waiting:1"));
+  const stalled = await brief();
+  assert.equal(stalled.buttons![0].value, "followup");
+  assert.match(stalled.body!, /Golden Oven.*50/);
+  assert.ok(db.apply(owner, "call:reopen:2"));
+  assert.ok(db.apply(owner, "call:partial:3"));
+  assert.match((await brief()).body!, /Golden Oven.*30 packs.*20 expected/);
+  assert.ok(db.apply(other, "inspection:claim:0"));
+  assert.ok(db.apply(other, "inspection:hold:1"));
+  const held = await brief();
+  assert.equal(held.progress?.ready, 116);
+  assert.match(held.body!, /gingerbread lot on hold/);
+  assert.doesNotMatch(held.body!, /Golden Oven/);
+  assert.ok(db.apply(other, "inspection:reopen:2"));
+  assert.ok(db.apply(other, "inspection:clear:3"));
+  assert.equal((await brief()).progress?.ready, 117);
+  assert.ok(db.apply(owner, "call:reopen:4"));
+  assert.ok(db.apply(owner, "call:full:5"));
+  assert.match((await brief()).body!, /Confirm receipt.*50 expected/);
+});

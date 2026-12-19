@@ -39,6 +39,7 @@ function click(user: string, card: Card, label: string) {
 
 const brief = await ask(jordan, { text: "/sam brief" });
 assert.equal(brief.progress?.ready, 117);
+assert.match(brief.body!, /First today .*Call Cocoa Ridge.*50/);
 const followup = await ask(jordan, { text: "/sam followup" });
 assert.match(followup.title, /Backup · Golden Oven/);
 assert.match(followup.rows[0].detail, /5\/16 within 30 min/);
@@ -57,6 +58,9 @@ await click(jordan, owned, "Expect 50");
 const log = await ask(riley, { text: "log" });
 const inspection = await click(riley, log, "Claim inspection");
 const hold = await click(riley, inspection, "Flag hold");
+const stopped = await ask(jordan, { text: "brief" });
+assert.equal(stopped.progress?.ready, 116);
+assert.match(stopped.body!, /gingerbread lot on hold/);
 const chart = await click(riley, hold, "Shift dashboard");
 assert.equal(chart.progress?.ready, 116);
 assert.match(chart.body!, /133 of 140/);

@@ -4,6 +4,8 @@
 
 [Watch on YouTube (3:38)](https://www.youtube.com/watch?v=Z7yV6QkxnvY) · [Chapters and transcript](https://xuefeng-zhu.github.io/sam-in-slack/video/) · [Download the MP4](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/Sam-in-Slack.mp4) · [English subtitles](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/Sam-in-Slack.srt)
 
+Open `/sam brief` for the first action of the shift. A hold takes priority over picking. With no ETA, **Follow-up** shows the backup supplier. Only usable stock counts as ready.
+
 Type `/sam` to choose the first supplier to call and the next lot to pick. Open `/sam dashboard` to see how many of Monday’s 140 orders are ready now and how many depend on a promised delivery. In the CrunchCo scenario, 117 are ready from stock. A 50-pack delivery covers all 140 only if the gingerbread lot passes inspection. With that lot on hold, 133 would be ready.
 
 [Try Sam in your browser](https://xuefeng-zhu.github.io/sam-in-slack/) with recorded SCO data. No sign-in is required. Select **Claim call → No ETA → Follow-up** to find a second supplier. [Explore the Tableau dashboard](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) to compare response speed with delivery history and see what an inspection hold costs.

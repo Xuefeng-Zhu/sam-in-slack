@@ -298,17 +298,55 @@ export function assistant(
           ]);
           const c = p.calls[0],
             pick = l.lot;
+          const hold = db.held(scope);
+          if (hold && !pick) throw Error("Held lot unavailable");
+          const usable = hold ? await sco.plan(0, pick!.id) : p;
+          if (hold !== db.held(scope))
+            return shift("Inspection changed. Open Monday brief again.");
           const claimed = status("call") !== "Unclaimed";
-          const { hold, packs } = assumptions();
+          const { packs } = assumptions();
+          const wait = activeMinutes(last("call"), db.now());
+          const remaining = Math.max(0, p.gap - packs);
+          const backupNeeded =
+            remaining > 0 &&
+            (last("call")?.change === "waiting" ||
+              packs > 0 ||
+              (wait ?? 0) >= 30);
+          const risk = w.high.find((d) => w.open.includes(d.day));
+          function nextAction() {
+            if (hold)
+              return "Keep the gingerbread lot on hold. Check the inspection in Shift log before picking.";
+            if (c && !claimed && p.gap > 0)
+              return `Call ${c.name} to confirm ${p.gap} usable candy cane packs by Monday.`;
+            if (backupNeeded) {
+              const backup = rank(p.calls, callbacks).find(
+                (r) => r.name !== c?.name,
+              );
+              return backup
+                ? `Check with the call owner before asking ${backup.name} for ${remaining} packs. See Follow-up.`
+                : "Check the shift log for a backup supplier.";
+            }
+            if (risk && status("inspection") === "Unclaimed")
+              return `Claim the dry storage inspection. Humidity reaches ${risk.humidity}% on ${date(risk.day)}.`;
+            if (packs)
+              return "Confirm receipt before counting promised packs. Test the shift plan.";
+            return "Check ownership in Shift log before taking the next task.";
+          }
           return {
             title: "Monday dispatch",
-            progress: progress(p),
-            ...(hold || packs
-              ? {
-                  body: "Stock only. See the shift dashboard for usable stock and expected deliveries.",
-                  buttons: [btn("Test shift plan", "forecast"), dashboard, log],
-                }
-              : { buttons: [dashboard] }),
+            progress: progress(usable),
+            body:
+              "First today — " +
+              nextAction() +
+              (packs
+                ? ` ${packs} expected packs excluded from ready stock.`
+                : ""),
+            buttons: [
+              ...(backupNeeded && !hold ? [followup] : []),
+              ...(hold || packs ? [btn("Test shift plan", "forecast")] : []),
+              dashboard,
+              ...(hold || claimed ? [log] : []),
+            ],
             rows: [
               {
                 icon: "call",
