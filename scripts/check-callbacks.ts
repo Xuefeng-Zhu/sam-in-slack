@@ -17,16 +17,29 @@ const expected = outage
   : recorded.scores;
 assert.deepEqual(result.scores, expected);
 const session = previewSession({ ...source(), callbacks: result });
+const backup = outage ? "Harvest Hollow Nut Co." : "Golden Oven Bakery";
 const run = (action: string) => session.run("Jordan Lee", { action });
+const brief = () => session.run("Riley Chen", { text: "/sam brief" });
+assert.match((await brief()).body!, /Call Cocoa Ridge.*50 usable/);
 await run("call:claim:0");
 await run("call:waiting:1");
 const action = await session.run("Jordan Lee", { text: "/sam followup" });
-assert.match(action.title, outage ? /^Try Harvest Hollow/ : /^Try Golden Oven/);
+assert.equal(action.title, "Try " + backup);
+assert.match(action.body!, /Ask for 50 usable packs/);
 assert.ok(action.body!.includes(result.label));
+const stalled = await brief();
+assert.ok(stalled.body!.includes(backup + " for 50 packs"));
+assert.equal(stalled.buttons![0].value, "followup");
+assert.equal(stalled.progress?.ready, 117);
+await run("call:reopen:2");
+await run("call:partial:3");
+const partial = await brief();
+assert.ok(partial.body!.includes(backup + " for 30 packs"));
+assert.equal(partial.progress?.ready, 117);
 assert.equal((await run("dashboard")).progress?.ready, 117);
 console.log(
   result.label,
   "· 4 profiles verified · No ETA →",
   action.title,
-  "· 117 ready",
+  "· 50 requested, then 30 after a 20-pack promise · 117 ready",
 );

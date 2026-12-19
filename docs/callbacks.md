@@ -60,6 +60,28 @@ Expect Golden Oven Bakery, one call, one response within 30 minutes, zero unansw
 
 [Community Opportunity DPI-I-1077](https://ideas.intersystems.com/ideas/DPI-I-1077) asks for working examples of incoming and outgoing PyProd adapters. The [production definition](../pyprod/dispatch.py) connects two external file locations. It lets an operator send the SCO aggregate to a Slack host that has no database credentials. Only the aggregate crosses this boundary.
 
+### Verify the backup decision
+
+**Whom should the next shift call?** WarehouseExport consumes a JSON scorecard with four supplier profiles from 64 simulated callbacks. SlackInbox delivers it to the read-only preview. The scores track reply speed. No supplier capacity file, Sheets bridge or issue write is involved.
+
+Hold the shipment list and stock constant. Jordan claims the first call and records No ETA. Riley opens the Monday brief. Both people should see the same backup in Follow-up and the brief. When Jordan later records a promise of 20, the request drops by 20 and the ready count stays at 117.
+
+| Delivered file | Golden Oven replies within 30 minutes | No ETA | After 20 promised |
+| --- | ---: | --- | --- |
+| delivered.json | 13/16 | Golden Oven, 50 packs | Golden Oven, 30 packs |
+| delivered-outage.json | 0/16 | Harvest Hollow, 50 packs | Harvest Hollow, 30 packs |
+
+The [offline replay](../test/callbacks.test.ts) creates each scorecard from the recorded events and launches the [same decision check](../scripts/check-callbacks.ts) used after delivery. It uses a local snapshot and simulated members. Run it from the repository root with Node 24.
+
+```sh
+npm ci
+node --test --test-name-pattern="replay both PyProd" test/callbacks.test.ts
+```
+
+The offline test starts at the reader. To verify the actual inbound and outbound adapters, use the Docker path below. [Earlier transfer transcript](clean-install.md) covers the two deliveries and the No ETA decision. The additional partial-promise check runs on main.
+
+### Run the file adapters
+
 For an end-to-end install run `./scripts/setup-sco.sh --docker --pyprod` instead of the standard Docker command. The preview mounts the delivered file read-only and fails if the transfer or either score check fails. Run the same command when updating the feed. A standard `--docker` install selects the direct IRIS export again.
 
 For a controlled comparison on the same host, switch the preview between the two verified deliveries. Reload the preview after each command. Choose **Claim call → No ETA → Follow-up**. Both runs show 117 ready. The baseline recommends Golden Oven (13/16). The alternate simulates no replies from Golden Oven and recommends Harvest Hollow (10/16). No shipment or inventory changes. Restore the normal feed with the second command.

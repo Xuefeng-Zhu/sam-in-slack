@@ -1,9 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fromIRIS, recorded, summarize } from "../src/callbacks.ts";
 import { previewSession } from "../src/simulation.ts";
 import { warehouse, replay } from "../src/sco.ts";
 import history from "../data/callbacks.json" with { type: "json" };
+
+test("replay both PyProd scorecard inputs through the shift brief and follow-up", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "sam-scores-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  for (const outage of [false, true]) {
+    const events = history.map((row) =>
+      outage && row.supplier === "SUP-0002" ? { ...row, replied: null } : row,
+    );
+    const file = join(dir, outage ? "delivered-outage.json" : "delivered.json");
+    writeFileSync(file, JSON.stringify(summarize(events)));
+    const output = execFileSync(
+      process.execPath,
+      ["scripts/check-callbacks.ts", ...(outage ? ["--outage"] : [])],
+      { encoding: "utf8", env: { SAM_CALLBACK_FILE: file } },
+    );
+    assert.match(output, /IRIS callbacks via PyProd/);
+    assert.match(output, outage ? /Try Harvest Hollow/ : /Try Golden Oven/);
+  }
+});
 
 test("synthetic records count no reply as a miss and include exactly half an hour", () => {
   assert.equal(history.length, 64);
