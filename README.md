@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-[Watch on YouTube (3:38)](https://www.youtube.com/watch?v=Z7yV6QkxnvY) · [Chapters and transcript](https://xuefeng-zhu.github.io/sam-in-slack/video/) · [Download the MP4](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/Sam-in-Slack.mp4) · [English subtitles](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/Sam-in-Slack.srt)
+[Watch on YouTube (4:19)](https://www.youtube.com/watch?v=30OpjKoYkwI) · [Chapters and transcript](https://xuefeng-zhu.github.io/sam-in-slack/video/) · [Download the MP4](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.4/Sam-in-Slack-1.1.5.mp4) · [English subtitles](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.4/Sam-in-Slack-1.1.5.srt)
 
 Open `/sam brief` for the first action of the shift. A hold takes priority over picking. With no ETA, **Follow-up** shows the backup supplier. Only usable stock counts as ready.
 
@@ -154,6 +154,6 @@ Sam in Slack is available under the [MIT License](https://github.com/Xuefeng-Zhu
 | Find a Bug in Supply Chain Orchestrator | [#98](https://github.com/intersystems-community/sco-bug-reports/issues/98) blocks resolution of four inventory responses. [#99](https://github.com/intersystems-community/sco-bug-reports/issues/99) blocks validation of a scenario request and two result models. [Reproduce both on the published SCO 2026.1 documents](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/sco-contracts.md) with independent checks and in-memory controls. | + |
 | First Article on Developer Community | [Why 50 More Packs Still Leave Seven Orders Waiting in Sam in Slack](https://community.intersystems.com/post/why-50-more-packs-still-leave-seven-orders-waiting-sam-slack) | + |
 | Second Article on Developer Community | [Chinese translation · Sam in Slack 里的周一发货难题，为什么多了 50 包糖果，仍有 7 单要等？](https://cn.community.intersystems.com/post/sam-slack-%E9%87%8C%E7%9A%84%E5%91%A8%E4%B8%80%E5%8F%91%E8%B4%A7%E9%9A%BE%E9%A2%98%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E5%A4%9A%E4%BA%86-50-%E5%8C%85%E7%B3%96%E6%9E%9C%EF%BC%8C%E4%BB%8D%E6%9C%89-7-%E5%8D%95%E8%A6%81%E7%AD%89%EF%BC%9F) | + |
-| Video | [Watch Sam in Slack (3:38)](https://www.youtube.com/watch?v=Z7yV6QkxnvY). Follow the supplier call and the gingerbread inspection in a Slack demo workspace. See why 50 extra packs leave seven orders blocked until the lot clears. | + |
+| Video | [Watch Sam in Slack (4:19)](https://www.youtube.com/watch?v=30OpjKoYkwI). Follow the supplier call and lot inspection in a Slack demo workspace. At 3:27, the 1.1.5 browser preview simulates a handoff between Jordan and Riley. | + |
 
 These eleven categories total up to 28 points, subject to organizer review. The [SCO MCP dependency](https://github.com/Xuefeng-Zhu/sco-mcp/tree/9950f1372e3ac66295ab3f3f90287aed64151a6b) supplies the existing analytics and data integration. The [contest requirements](https://community.intersystems.com/post/intersystems-programming-contest-holiday-rush-supply-chain) and [bonus rules](https://community.intersystems.com/post/technology-bonuses-intersystems-programming-contest-holiday-rush-supply-chain) govern eligibility.
