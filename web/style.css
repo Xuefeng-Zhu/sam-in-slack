@@ -268,6 +268,59 @@ header button {
   flex: 1;
   padding: 0 var(--space) 1rem;
 }
+.examples {
+  margin-top: 0.88rem;
+  font-size: 0.84rem;
+}
+.example-options,
+.example-options span,
+.example-note {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.example-options span {
+  font-weight: 650;
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+.example-options button {
+  border: 1px solid #d4cbd6;
+  padding: 0.36rem 0.62rem;
+  border-radius: 999px;
+  font-weight: 550;
+}
+.example-options button[aria-pressed="true"] {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: white;
+}
+.example-note {
+  margin-top: 0.6rem;
+  border-left: 3px solid #74416e;
+  background: #f8f5f8;
+  padding: 0.5rem 0.65rem;
+  justify-content: space-between;
+  line-height: 1.45;
+}
+.example-note button {
+  color: var(--blue);
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .example-options {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+  }
+  .example-options span {
+    grid-column: 1 / -1;
+  }
+  .example-options button {
+    min-height: 2.42rem;
+    padding-inline: 0.2rem;
+  }
+}
 .date {
   gap: 1em;
   font-size: 0.87rem;

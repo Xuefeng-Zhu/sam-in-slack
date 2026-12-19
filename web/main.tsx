@@ -26,12 +26,35 @@ import {
 } from "lucide-react";
 import type { Card, Input } from "../src/sam.ts";
 import type { Button } from "../src/shift.ts";
+import type { Scenario, startExample } from "./offline.ts";
 import "./style.css";
 
 const offline = import.meta.env.MODE === "offline";
 const samIcon = import.meta.env.VITE_SAM_ICON || "/parcel.svg";
 const warehouseArt = import.meta.env.VITE_WAREHOUSE_ART || "/warehouse.png";
 const users = ["Jordan Lee", "Riley Chen"];
+const examples = [
+  [
+    "normal",
+    "Normal replies",
+    "Cocoa Ridge has no ETA. Review the fastest backup.",
+  ],
+  [
+    "silent",
+    "Golden Oven silent",
+    "Cocoa Ridge has no ETA. Golden Oven missed all 16 callbacks.",
+  ],
+  [
+    "partial",
+    "20 promised",
+    "Cocoa Ridge promised 20 packs. None have arrived yet.",
+  ],
+  [
+    "hold",
+    "Lot on hold",
+    "Jordan expects 50 packs. Riley flagged the gingerbread lot.",
+  ],
+] as const;
 const shortcuts = [
   { label: "Monday brief", icon: Calendar },
   { label: "Shift dashboard", icon: ChartColumn },
@@ -148,6 +171,10 @@ function App() {
   const reset = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const session = useRef(crypto.randomUUID());
+  const [example, setExample] = useState<Scenario | null>(null);
+  const trial = useRef<Promise<
+    Awaited<ReturnType<typeof startExample>>
+  > | null>(null);
   const seq = useRef(0);
   async function ask(input: Input, label: string, as = user) {
     const id = ++seq.current;
@@ -158,6 +185,12 @@ function App() {
     setCard(undefined);
     scroller.current?.scrollTo({ top: 0 });
     try {
+      if (trial.current) {
+        const shift = await trial.current;
+        const reply = await shift.run(as, input);
+        if (id === seq.current) setCard(reply);
+        return;
+      }
       if (offline) {
         const { answer } = await import("./offline.ts");
         const reply = await answer(session.current, as, input);
@@ -185,6 +218,16 @@ function App() {
     } finally {
       if (id === seq.current) setLoading(false);
     }
+  }
+  function tryExample(key: Scenario | null) {
+    trial.current = key
+      ? import("./offline.ts").then((m) => m.startExample(key))
+      : null;
+    setExample(key);
+    setDraft("");
+    const label =
+      key === "hold" ? "Shift dashboard" : key ? "Follow-up" : "Monday brief";
+    void ask({ text: label }, label);
   }
   function run(text: string) {
     const q = text.trim().replace(/^\/sam\b\s*/i, "") || "Monday brief";
@@ -305,7 +348,7 @@ function App() {
           </h1>
           <span className="preview">
             <Eye />
-            {offline ? "SCO replay" : "Slack preview"}
+            {example ? "Simulation" : offline ? "SCO replay" : "Slack preview"}
           </span>
           <button
             aria-label="Command help"
@@ -323,6 +366,33 @@ function App() {
           </button>
         </header>
         <div className="feed" ref={scroller}>
+          <section className="examples" aria-label="Simulated scenarios">
+            <div className="example-options">
+              <span>
+                <FlaskConical /> Simulate
+              </span>
+              {examples.map(([key, label]) => (
+                <button
+                  key={key}
+                  aria-pressed={example === key}
+                  onClick={() => tryExample(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {example && (
+              <div className="example-note">
+                <span>
+                  Starting conditions ·{" "}
+                  {examples.find(([key]) => key === example)?.[2]}
+                </span>
+                <button onClick={() => tryExample(null)}>
+                  Back to my shift
+                </button>
+              </div>
+            )}
+          </section>
           <div className="date">
             <span>{date}</span>
           </div>
@@ -407,6 +477,8 @@ function App() {
             onClick={() => {
               reset.current?.close();
               session.current = crypto.randomUUID();
+              trial.current = null;
+              setExample(null);
               setUser(users[0]);
               setDraft("");
               void ask({ text: "brief" }, "Monday brief", users[0]);

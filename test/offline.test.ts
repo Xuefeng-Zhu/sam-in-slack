@@ -1,6 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { answer } from "../web/offline.ts";
+import { answer, startExample } from "../web/offline.ts";
+
+test("simulated cases recalculate the backup and preserve the user's shift", async () => {
+  const owner = "Jordan Lee";
+  await answer("kept", owner, { action: "call:claim:0" });
+  await answer("kept", owner, { action: "call:partial:1" });
+  for (const [name, supplier, qty] of [
+    ["normal", "Golden Oven Bakery", 50],
+    ["silent", "Harvest Hollow Nut Co.", 50],
+    ["partial", "Golden Oven Bakery", 30],
+  ] as const) {
+    const trial = await startExample(name);
+    const result = await trial.run(owner, { text: "Follow-up" });
+    assert.equal(result.title, "Try " + supplier);
+    assert.ok(result.body?.includes("Ask for " + qty + " usable packs"));
+    const brief = await trial.run("Riley Chen", { text: "Monday brief" });
+    assert.ok(brief.body?.includes(supplier));
+    assert.equal(brief.progress?.ready, 117);
+  }
+  const held = await startExample("hold");
+  const card = await held.run(owner, { text: "Shift dashboard" });
+  assert.equal(card.progress?.ready, 116);
+  assert.match(card.body!, /133 of 140/);
+  assert.match((await held.run(owner, { text: "brief" })).body!, /on hold/);
+  assert.match(
+    (await answer("kept", owner, { text: "Follow-up" })).body!,
+    /30 usable packs/,
+  );
+});
 
 test("the standalone replay shares handoffs between roles and resets the entire shift", async () => {
   const jordan = "Jordan Lee",

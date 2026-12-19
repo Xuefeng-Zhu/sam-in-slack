@@ -10,6 +10,8 @@ Type `/sam` to choose the first supplier to call and the next lot to pick. Open 
 
 [Try Sam in your browser](https://xuefeng-zhu.github.io/sam-in-slack/) with recorded SCO data. No sign-in is required. Select **Claim call → No ETA → Follow-up** to find a second supplier. [Explore the Tableau dashboard](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) to compare response speed with delivery history and see what an inspection hold costs.
 
+**Try a 30-second comparison.** In the preview, select **Normal replies** and then **Golden Oven silent**. The backup changes from Golden Oven to Harvest Hollow. Select **20 promised** to see why Sam still asks for 30. **Lot on hold** shows 116 orders ready now and 133 if all 50 packs arrive. Each button starts a separate simulation with recorded SCO data. **Back to my shift** restores the original preview. No example writes to Slack or SCO.
+
 [Download the standalone demo](https://xuefeng-zhu.github.io/sam-in-slack/Sam-in-Slack-demo.zip), unzip it and open `Sam-in-Slack.html` to try both roles with recorded SCO data. No install or Slack account is needed.
 
 Run `npm ci` and `npm start` with Node.js 24, then open [the interactive preview](http://127.0.0.1:4178). Or run `./scripts/setup-sco.sh --docker` on an isolated x86-64 Linux machine to start a fresh SCO instance and Sam together. Neither preview needs a Slack account. See the [reviewer guide](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/review.md) and [real Slack setup](https://github.com/Xuefeng-Zhu/sam-in-slack#run-in-slack).
@@ -32,7 +34,7 @@ cd sam-in-slack
 ./scripts/setup-sco.sh --docker
 ```
 
-**Optional PyProd install (v1.1.3).** Replace the last command with `./scripts/setup-sco.sh --docker --pyprod`. Both IRIS file adapters carry the scorecard into the running preview. Claim the call, select **No ETA** and open **Follow-up**. The normal batch recommends Golden Oven. With its replies withheld in a second synthetic batch, the recommendation changes to Harvest Hollow while 117 orders stay ready. [Switch batches](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md#two-file-adapters-with-pyprod) · [Clean install transcript for v1.1.2](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/clean-install.md).
+**Optional PyProd install.** Replace the last command with `./scripts/setup-sco.sh --docker --pyprod`. Both IRIS file adapters carry the scorecard into the running preview. Claim the call, select **No ETA** and open **Follow-up**. The normal batch recommends Golden Oven. With its replies withheld in a second synthetic batch, the recommendation changes to Harvest Hollow while 117 orders stay ready. [Switch batches](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/callbacks.md#two-file-adapters-with-pyprod) · [Clean install transcript for v1.1.2](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/docs/clean-install.md).
 
 If you already have a source archive, run the last command from its root. The script builds the [Sam image](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/Dockerfile), installs the [pinned SCO stack](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/scripts/setup-sco.sh), imports the contest snapshot and checks five tools. It runs a two-person test through the [preview service](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/compose.yaml). On a slow first import, if the SCO readiness check times out, let the import finish and rerun the setup command in the same directory. Wait for the line starting with `Verified 117 from stock`. Open [Sam](http://127.0.0.1:4178/) on the host. The footer should say **SCO MCP**. For a remote Linux host, forward port 4178 over SSH. Set `SAM_PREVIEW_PORT` before setup to use a different preview port.
 
@@ -116,7 +118,7 @@ The [SCO client](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/sco.t
 
 ## Install the SCO component with IPM
 
-Download [sam-in-slack-1.1.3.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.3/sam-in-slack-1.1.3.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
+The 1.1.4 application uses the unchanged 1.1.3 IRIS component. Download [sam-in-slack-1.1.3.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.3/sam-in-slack-1.1.3.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
 
 ```objectscript
 zpm "load /tmp/sam-in-slack-1.1.3.tgz"
