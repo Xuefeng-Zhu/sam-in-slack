@@ -52,3 +52,26 @@ test("the standalone replay shares handoffs between roles and resets the entire 
   assert.match(fresh.rows[3].detail, /Unclaimed/);
   assert.ok(fresh.previewAt < held.previewAt);
 });
+
+test("handoff drill transfers only the overdue work and preserves the original shift", async () => {
+  const jordan = "Jordan Lee",
+    riley = "Riley Chen";
+  await answer("handoff", jordan, { action: "call:claim:0" });
+  const drill = await startExample("handoff");
+  const ask = (action: string) => drill.run(riley, { action });
+  const first = await ask("handoff");
+  assert.match(first.body!, /Take over the overdue inspection/);
+  assert.match(first.rows[0].detail, /No ETA.*Jordan.*50 packs still/);
+  assert.match(first.rows[1].detail, /overdue/);
+  const claim = first.rows[1].button!.value;
+  assert.equal(claim, "inspection:takeover:1");
+  await ask(claim);
+  assert.match((await ask(claim)).body!, /No change/);
+  await ask("inspection:clear:2");
+  const final = await ask("Shift handoff");
+  assert.match(final.rows[1].detail, /passed.*Riley/);
+  assert.match(final.body!, /Golden Oven/);
+  const orig = await answer("handoff", jordan, { text: "handoff" });
+  assert.match(orig.rows[0].detail, /Claimed.*Jordan/);
+  assert.match(orig.rows[1].detail, /Unclaimed/);
+});

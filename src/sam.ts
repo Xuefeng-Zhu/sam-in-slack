@@ -28,6 +28,7 @@ export type Input = { text: string } | { action: string };
 const btn = (label: string, value: string): Button => ({ label, value });
 const brief = btn("Monday brief", "brief"),
   dashboard = btn("Shift dashboard", "dashboard"),
+  handoff = btn("Shift handoff", "handoff"),
   log = btn("Shift log", "log"),
   call = btn("Supplier calls", "calls"),
   followup = btn("Follow-up", "followup"),
@@ -93,6 +94,13 @@ const help: Card = {
     },
     {
       icon: "log",
+      title: "Shift handoff",
+      detail:
+        "Summarize open work, owners and delivery risks for the next shift.",
+      button: handoff,
+    },
+    {
+      icon: "log",
       title: "Shift log",
       detail: "Review ownership and record outcomes for your channel.",
       button: log,
@@ -148,6 +156,7 @@ export function assistant(
         check.actor === user;
       const receipt = check && db.closure(scope, check.revision);
       const actions = [
+        handoff,
         ...(canReview && !receipt
           ? [btn("Review SCO issues", "humidity")]
           : []),
@@ -290,7 +299,11 @@ export function assistant(
               : [log, btn("Refresh", "dashboard")],
           };
         }
+        case "handoff":
         case "brief": {
+          const revisions = () =>
+            [last("call")?.revision, last("inspection")?.revision].join("/");
+          const start = revisions();
           const [p, l, w] = await Promise.all([
             sco.plan(),
             sco.lot(),
@@ -332,6 +345,84 @@ export function assistant(
               return "Confirm receipt before counting promised packs. Test the shift plan.";
             return "Check ownership in Shift log before taking the next task.";
           }
+          if (q.kind === "handoff") {
+            const expected = packs
+              ? await sco.plan(packs, hold ? pick!.id : "")
+              : null;
+            if (revisions() !== start)
+              return shift("The shift changed. Refresh the handoff.");
+            const checked = last("inspection");
+            const receipt = checked && db.closure(scope, checked.revision);
+            const transfer = buttons("inspection").find((b) =>
+              b.value.startsWith("inspection:takeover:"),
+            );
+            const transferCall = buttons("call").find((b) =>
+              b.value.startsWith("call:takeover:"),
+            );
+            const first = hold
+              ? nextAction()
+              : transfer
+                ? "Take over the overdue inspection and check dry storage."
+                : transferCall
+                  ? "Take over the overdue supplier call before contacting a backup."
+                  : nextAction();
+            return {
+              title: "Monday shift handoff",
+              progress: progress(usable),
+              body: "Next action — " + first,
+              rows: [
+                {
+                  icon: "call",
+                  title: c?.name ?? "Supplier call",
+                  detail:
+                    status("call") +
+                    (c
+                      ? " · Original due date " +
+                        date(c.due) +
+                        ". No verified arrival time."
+                      : "") +
+                    " " +
+                    remaining +
+                    " packs still unconfirmed.",
+                  button: transferCall ?? followup,
+                },
+                {
+                  icon: "humidity",
+                  title: hold ? "PART004 on hold · Do not pick" : "Dry storage",
+                  detail:
+                    status("inspection") +
+                    (receipt
+                      ? " · " +
+                        (target?.simulated
+                          ? "Simulated issue "
+                          : "SCO issue ") +
+                        receipt.status
+                      : "") +
+                    " · " +
+                    w.open.length +
+                    " open humidity issues.",
+                  button: transfer ?? log,
+                },
+                {
+                  icon: "plan",
+                  title: "Monday delivery risk",
+                  detail: expected
+                    ? "If " +
+                      packs +
+                      " promised packs arrive, " +
+                      expected.ready +
+                      " of " +
+                      expected.orders +
+                      " orders can ship. " +
+                      expected.blocked +
+                      " would still wait."
+                    : "No additional packs confirmed. Only usable stock counts toward ready orders.",
+                  button: dashboard,
+                },
+              ],
+              buttons: [handoff, log, brief],
+            };
+          }
           return {
             title: "Monday dispatch",
             progress: progress(usable),
@@ -345,6 +436,7 @@ export function assistant(
               ...(backupNeeded && !hold ? [followup] : []),
               ...(hold || packs ? [btn("Test shift plan", "forecast")] : []),
               dashboard,
+              handoff,
               ...(hold || claimed ? [log] : []),
             ],
             rows: [

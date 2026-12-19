@@ -35,6 +35,11 @@ const warehouseArt = import.meta.env.VITE_WAREHOUSE_ART || "/warehouse.png";
 const users = ["Jordan Lee", "Riley Chen"];
 const examples = [
   [
+    "handoff",
+    "Handoff drill",
+    "Jordan has no ETA. As Riley, take over the overdue inspection, record Passed, then refresh Shift handoff.",
+  ],
+  [
     "normal",
     "Normal replies",
     "Cocoa Ridge has no ETA. Review the fastest backup.",
@@ -57,6 +62,7 @@ const examples = [
 ] as const;
 const shortcuts = [
   { label: "Monday brief", icon: Calendar },
+  { label: "Shift handoff", icon: History },
   { label: "Shift dashboard", icon: ChartColumn },
   { label: "Pick a lot", icon: Box },
   { label: "Supplier calls", icon: Phone },
@@ -150,6 +156,7 @@ function Reply({
 }
 function App() {
   const [user, setUser] = useState(users[0]);
+  const myRole = useRef(users[0]);
   const [question, setQuestion] = useState("Monday brief");
   const [draft, setDraft] = useState("");
   const [card, setCard] = useState<Card & { previewAt?: number }>();
@@ -220,14 +227,23 @@ function App() {
     }
   }
   function tryExample(key: Scenario | null) {
+    if (!trial.current) myRole.current = user;
+    const role = key === "handoff" ? users[1] : myRole.current;
+    setUser(role);
     trial.current = key
       ? import("./offline.ts").then((m) => m.startExample(key))
       : null;
     setExample(key);
     setDraft("");
     const label =
-      key === "hold" ? "Shift dashboard" : key ? "Follow-up" : "Monday brief";
-    void ask({ text: label }, label);
+      key === "handoff"
+        ? "Shift handoff"
+        : key === "hold"
+          ? "Shift dashboard"
+          : key
+            ? "Follow-up"
+            : "Monday brief";
+    void ask({ text: label }, label, role);
   }
   function run(text: string) {
     const q = text.trim().replace(/^\/sam\b\s*/i, "") || "Monday brief";

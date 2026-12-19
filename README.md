@@ -2,6 +2,8 @@
 
 ## TL;DR
 
+**Who takes over when a shift ends?** Open the [browser replay](https://xuefeng-zhu.github.io/sam-in-slack/) and choose **Handoff drill**. Jordan has no delivery estimate and the dry-storage inspection is an hour overdue. As Riley, choose **Take over inspection**, **Passed**, then **Shift handoff**. Check the new owner and the backup supplier. **Back to my shift** restores your original role and log.
+
 [Watch on YouTube (3:38)](https://www.youtube.com/watch?v=Z7yV6QkxnvY) · [Chapters and transcript](https://xuefeng-zhu.github.io/sam-in-slack/video/) · [Download the MP4](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/Sam-in-Slack.mp4) · [English subtitles](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/Sam-in-Slack.srt)
 
 Open `/sam brief` for the first action of the shift. A hold takes priority over picking. With no ETA, **Follow-up** shows the backup supplier. Only usable stock counts as ready.
@@ -60,11 +62,18 @@ The preview simulates a Slack interaction, including the people and message time
 
 Start fresh, then choose **Inspect → Claim inspection → Dispatch alerts**. Click **Advance 30 min** once for a reminder and again to request backup. Switch to Riley Chen, then select **Take over inspection → Passed → Review SCO issues**. On Dec 14, choose **Review closure → Simulate closure → Check humidity**. Open issues drop from three to two. All three high-humidity days remain in the forecast. This simulation stays in the preview, even when it reads live data.
 
+### Hand off a live shift
+
+Use `/sam handoff` or choose **Shift handoff** from the brief or log. The private summary shows the current owners, open humidity issues, original delivery date, unconfirmed quantity and next action. A promise counts only in the conditional projection. If a teammate changes the shift while Sam calculates, reopen the handoff for fresh numbers.
+
+With 50 packs promised and the first eligible gingerbread lot on hold, **116** orders are ready now and **133** could ship on arrival. A passed inspection leaves the humidity issue open until someone reviews and closes it separately. Generating a summary does not reassign work, post to the channel or close issues. The browser drill uses recorded data and simulated roles.
+
 ## Commands
 
 | Ask | What Sam checks |
 | --- | --- |
 | `/sam Which lot should I pick and who should I call?` | The Monday brief combines stock, supplier, lot and humidity data. |
+| `/sam handoff` | Review the next action, owners, unconfirmed packs and delivery risk. Use `/sam log` for the event history. |
 | `/sam dashboard` | Compare current and projected orders, the priority shipment, supplier KPI, lot status and humidity on one screen. |
 | `/sam lot PART004 today` | On the Dec 11 snapshot, the 93-unit lot expiring Jan 4 qualifies. Choose **Check Monday** to see the cutoff change. |
 | `/sam lot PART004 Monday` | On Dec 14, exactly 21 days remain on that lot. Pick the next one, 50 units expiring Jan 14, unless flagged. |
@@ -118,7 +127,7 @@ The [SCO client](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/sco.t
 
 ## Install the SCO component with IPM
 
-The 1.1.4 application uses the unchanged 1.1.3 IRIS component. Download [sam-in-slack-1.1.3.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.3/sam-in-slack-1.1.3.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
+The 1.1.5 application uses the unchanged 1.1.3 IRIS component. Download [sam-in-slack-1.1.3.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.3/sam-in-slack-1.1.3.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
 
 ```objectscript
 zpm "load /tmp/sam-in-slack-1.1.3.tgz"

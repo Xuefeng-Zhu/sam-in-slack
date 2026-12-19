@@ -2,6 +2,7 @@ export type Query =
   | {
       kind:
         | "brief"
+        | "handoff"
         | "dashboard"
         | "calls"
         | "followup"
@@ -37,7 +38,9 @@ export function parse(text: string): Query {
   )
     return { kind: "followup" };
   if (/^(alerts|notifications)$/.test(q)) return { kind: "alerts" };
-  if (/^(log|shift log|handoff|shift)$/.test(q)) return { kind: "log" };
+  if (/^(handoff|shift handoff|handover|shift summary)$/.test(q))
+    return { kind: "handoff" };
+  if (/^(log|shift log|shift)$/.test(q)) return { kind: "log" };
   if (
     /\b(kpi|rate|rates|on time|on-time|late most|performance|often|worst)\b/.test(
       q,

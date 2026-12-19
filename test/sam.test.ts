@@ -258,3 +258,45 @@ test("dashboard discards a forecast when the incoming quantity changes during ca
   assert.equal(reply.progress, undefined);
   db.db.close();
 });
+
+test("Slack handoff summarizes owners, stock and promises without changing the log", async () => {
+  const db = new ShiftLog(),
+    run = assistant(data, db);
+  await run(jordan, { action: "call:claim:0" });
+  await run(jordan, { action: "call:full:1" });
+  await run(riley, { action: "inspection:claim:0" });
+  await run(riley, { action: "inspection:hold:1" });
+  const history = db.recent(jordan.scope);
+  const card = await run(jordan, { text: "/sam handoff" });
+  const reply = message(card);
+  assert.equal(reply.response_type, "ephemeral");
+  assert.match(reply.text, /116 of 140.*24 blocked/);
+  assert.match(
+    reply.text,
+    /50 promised packs arrive, 133 of 140.*7 would still wait/,
+  );
+  assert.match(reply.text, /on hold/);
+  assert.match(reply.text, /Riley/);
+  assert.deepEqual(db.recent(jordan.scope), history);
+  const other = await run({ ...jordan, scope: "other" }, { action: "handoff" });
+  assert.doesNotMatch(message(other).text, /Riley|Jordan/);
+});
+test("handoff rejects a stale supplier promise during calculation", async () => {
+  const db = new ShiftLog();
+  const run = assistant(
+    {
+      ...data,
+      sco: {
+        ...data.sco,
+        async plan(...args: Parameters<typeof data.sco.plan>) {
+          if (args[0] === 20) db.apply(jordan, "call:reopen:2");
+          return data.sco.plan(...args);
+        },
+      },
+    },
+    db,
+  );
+  db.apply(jordan, "call:claim:0");
+  db.apply(jordan, "call:partial:1");
+  assert.match((await run(riley, { text: "handoff" })).body!, /shift changed/);
+});

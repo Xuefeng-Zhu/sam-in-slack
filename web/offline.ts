@@ -12,7 +12,7 @@ export function answer(id: string, user: string, input: Input) {
   return current.shift.run(user, input);
 }
 
-export type Scenario = "normal" | "silent" | "partial" | "hold";
+export type Scenario = "normal" | "silent" | "partial" | "hold" | "handoff";
 // Each example has its own shift. Keep the user's original shift untouched.
 export async function startExample(scenario: Scenario) {
   const callbacks =
@@ -29,7 +29,12 @@ export async function startExample(scenario: Scenario) {
   const shift = previewSession({ ...data, callbacks });
   const jordan = (action: string) => shift.run("Jordan Lee", { action });
   await jordan("call:claim:0");
-  if (scenario === "hold") {
+  if (scenario === "handoff") {
+    await jordan("call:waiting:1");
+    await jordan("inspection:claim:0");
+    await jordan("preview-forward");
+    await jordan("preview-forward");
+  } else if (scenario === "hold") {
     await jordan("call:full:1");
     await shift.run("Riley Chen", { action: "inspection:claim:0" });
     await shift.run("Riley Chen", { action: "inspection:hold:1" });
