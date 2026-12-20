@@ -15,6 +15,8 @@ Try **Follow-up** in the [browser replay](https://xuefeng-zhu.github.io/sam-in-s
 
 The [64 new records](../data/callbacks.json) simulate follow-ups for four alternative candy cane suppliers. They link to historical shipment IDs in the [organizer snapshot](https://github.com/isc-chlangle/sc-developer-contest-setup/tree/90f15b90705043aab2cd79092db925acc3604a62/dataset) under the [contest data license](../data/CONTEST-LICENSE). Each supplier contributes 16 distinct shipping dates. The [generator](../scripts/callbacks.py) chooses the last shipment by time and ID on each date from the eligible delivered rows. It adds 15 minutes to the dispatch time, then assigns a fixed synthetic response delay or null. Times use a single warehouse clock without timezone conversion. No Slack messages, usernames or supplier contact details were collected.
 
+Each row adds a callback to the shipment history. `shipment` identifies the SCO shipment, `supplier` identifies the supplier and `name` is a display label. The new fields `requested` and `replied` capture the call and answer times. A null reply means no answer in two hours. In the alternate batch only Golden Oven’s replies become null. Its 30-minute score falls from 13/16 to 0/16 and Harvest Hollow wins with 10/16.
+
 A response at exactly 30 minutes counts. Silence counts in the denominator and is excluded from the median. This deliberately small scenario tests the effect of quick replies on escalation. It does not estimate future arrivals. To regenerate with the pinned dataset after Docker setup, run from the project root:
 
 ```bash
