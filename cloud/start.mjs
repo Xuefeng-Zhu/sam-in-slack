@@ -7,9 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 
-export const cutoff = Date.parse("2026-12-29T04:59:00Z");
-export function mode(env, now) {
-  if (now >= cutoff) return "expired";
+export function mode(env) {
   if (env.SAM_ENABLE_SOCKET !== "1") return "preview";
   return env.SLACK_APP_TOKEN && env.SLACK_BOT_TOKEN ? "socket" : "unconfigured";
 }
@@ -80,8 +78,6 @@ async function start() {
   }
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
-  if (Date.now() >= cutoff) return stop();
-  setTimeout(stop, Math.min(cutoff - Date.now(), 2147483647));
   status("checking-local-sco");
   for (let i = 0; !runChecks(); i++) {
     if (i >= 12) {
@@ -97,12 +93,12 @@ async function start() {
     status("five-tools-ok-egress-unavailable");
     return;
   }
-  if (mode(process.env, Date.now()) !== "socket") {
+  if (mode(process.env) !== "socket") {
     status("five-tools-ok-tls-ok-preview-only");
     return;
   }
   const { SLACK_APP_TOKEN, SLACK_BOT_TOKEN } = process.env;
-  while (Date.now() < cutoff) {
+  while (true) {
     status("connecting");
     child = spawn(process.execPath, ["src/slack.ts"], {
       env: { ...local, SLACK_APP_TOKEN, SLACK_BOT_TOKEN },
