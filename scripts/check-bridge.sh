@@ -54,8 +54,10 @@ test -s .runtime/outage.json
 deliver() {
   local input=$1 output=$2 batch="scores-$2-$(date +%s)-$$.json"
   shift 2
-  dc cp ".runtime/$input.json" "sco:/tmp/sam-bridge/in/$batch"
+  # Publish only fully copied files to the polling adapter.
+  dc cp ".runtime/$input.json" "sco:/tmp/sam-bridge/$batch"
   dc exec -T sco sh -ec '
+    mv "/tmp/sam-bridge/$1" /tmp/sam-bridge/in/
     for i in $(seq 1 40); do
       for f in /tmp/sam-bridge/out/"$1"*; do
         if test -s "$f"; then cat "$f"; exit 0; fi

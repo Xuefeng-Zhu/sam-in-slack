@@ -6,8 +6,8 @@ if [[ $(uname -sm) != "Linux x86_64" ]]; then
   echo "The SCO container needs x86-64 Linux. Use npm start for replay on this machine." >&2
   exit 1
 fi
-if [[ $# -gt 2 || ( $# -gt 0 && $1 != --docker ) || ( $# -eq 2 && $2 != --pyprod ) ]]; then
-  echo "Usage: ./scripts/setup-sco.sh [--docker [--pyprod]]" >&2
+if [[ $# -gt 2 || ( $# -gt 0 && $1 != --docker ) || ( $# -eq 2 && $2 != --pyprod && $2 != --direct ) ]]; then
+  echo "Usage: ./scripts/setup-sco.sh [--docker [--pyprod | --direct]]" >&2
   exit 2
 fi
 docker compose version
@@ -32,11 +32,11 @@ fi
 )
 ./scripts/install-callbacks.sh
 if [[ ${1:-} == --docker ]]; then
-  if [[ ${2:-} == --pyprod ]]; then
+  if [[ ${2:-} == --direct ]]; then
+    export SAM_SCORECARD=callbacks.json
+  else
     ./scripts/check-bridge.sh
     export SAM_SCORECARD=delivered.json
-  else
-    export SAM_SCORECARD=callbacks.json
   fi
   docker compose run --rm --no-deps preview node scripts/check-callbacks.ts
   docker compose run --rm --no-deps preview node scripts/verify.ts
