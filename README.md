@@ -2,7 +2,11 @@
 
 ## TL;DR
 
-**Who takes over when a shift ends?** Open the [browser replay](https://xuefeng-zhu.github.io/sam-in-slack/) and choose **Handoff drill**. Jordan has no delivery estimate and the dry-storage inspection is an hour overdue. As Riley, choose **Take over inspection**, **Passed**, then **Shift handoff**. Check the new owner and the backup supplier. **Back to my shift** restores your original role and log.
+**[Try Sam on InterSystems Developer Cloud](https://sam-in-slack.developer.iris-cloud.app/rush/)** · [GitHub Pages mirror](https://xuefeng-zhu.github.io/sam-in-slack/)
+
+No sign-in required. The browser demo uses recorded SCO responses and simulated Slack users. The private Slack app runs separately on the same cloud instance and queries its own read-only SCO database.
+
+**Who takes over when a shift ends?** Choose **Handoff drill**. Jordan has no delivery estimate and the dry-storage inspection is an hour overdue. As Riley, choose **Take over inspection**, **Passed**, then **Shift handoff**. Check the new owner and the backup supplier. **Back to my shift** restores your original role and log.
 
 [Watch on YouTube (4:19)](https://www.youtube.com/watch?v=30OpjKoYkwI) · [Chapters and transcript](https://xuefeng-zhu.github.io/sam-in-slack/video/) · [Download the MP4](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.4/Sam-in-Slack-1.1.5.mp4) · [English subtitles](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.4/Sam-in-Slack-1.1.5.srt)
 
@@ -10,7 +14,7 @@ Open `/sam brief` for the first action of the shift. A hold takes priority over 
 
 Type `/sam` to choose the first supplier to call and the next lot to pick. Open `/sam dashboard` to see how many of Monday’s 140 orders are ready now and how many depend on a promised delivery. In the CrunchCo scenario, 117 are ready from stock. A 50-pack delivery covers all 140 only if the gingerbread lot passes inspection. With that lot on hold, 133 would be ready.
 
-[Try Sam in your browser](https://xuefeng-zhu.github.io/sam-in-slack/) with recorded SCO data. No sign-in is required. Select **Claim call → No ETA → Follow-up** to find a second supplier. [Explore the Tableau dashboard](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) to compare response speed with delivery history and see what an inspection hold costs.
+Select **Claim call → No ETA → Follow-up** to find a second supplier. [Explore the Tableau dashboard](https://public.tableau.com/app/profile/frank.zhu7691/viz/SaminSlack-HolidayRushsuppliercallsandblockedorders/HolidayRush) to compare response speed with delivery history and see what an inspection hold costs.
 
 **Try a 30-second comparison.** In the preview, select **Normal replies** and then **Golden Oven silent**. The backup changes from Golden Oven to Harvest Hollow. Select **20 promised** to see why Sam still asks for 30. **Lot on hold** shows 116 orders ready now and 133 if all 50 packs arrive. Each button starts a separate simulation with recorded SCO data. **Back to my shift** restores the original preview. No example writes to Slack or SCO.
 
@@ -143,7 +147,7 @@ Look for **Activate SUCCESS**. Run the [one-record check](https://github.com/Xue
 - `node scripts/check-preview.ts --replay` exercises both roles against a running local replay preview. Omit `--replay` for a fresh live SCO instance.
 - `npm run capture` replaces the recorded dataset with a new projection from the public demo. Review the diff before distributing.
 
-The preview is loopback-only. Do not expose it as a hosted Slack receiver. Its identity switcher is for demonstration.
+The local preview server listens on loopback only. The public demo serves the standalone replay. Its identity switcher only changes the simulated user in your browser.
 
 ## License
 
