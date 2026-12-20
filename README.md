@@ -131,7 +131,7 @@ The [SCO client](https://github.com/Xuefeng-Zhu/sam-in-slack/blob/main/src/sco.t
 
 ## Install the SCO component with IPM
 
-The 1.1.5 application uses the unchanged 1.1.3 IRIS component. Download [sam-in-slack-1.1.3.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.3/sam-in-slack-1.1.3.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
+The 1.1.6 application uses the unchanged 1.1.3 IRIS component. Download [sam-in-slack-1.1.3.tgz](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.3/sam-in-slack-1.1.3.tgz) to `/tmp` on the IRIS host. In an IPM-enabled **SC** terminal with the contest snapshot loaded, run the following command.
 
 ```objectscript
 zpm "load /tmp/sam-in-slack-1.1.3.tgz"
