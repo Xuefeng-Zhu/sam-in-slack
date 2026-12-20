@@ -32,7 +32,7 @@ After [Docker setup](../README.md#run-sam-and-sco-with-docker), check the aggreg
 docker compose exec -T preview node scripts/check-callbacks.ts
 ```
 
-Expect four matching profiles and a successful follow-up check. For a local Slack listener on the same host, set `SAM_CALLBACK_FILE=.runtime/callbacks.json` at startup. When omitted, Sam labels the built-in replay **Recorded callbacks**. Refresh a configured feed by regenerating the report and restarting the reader.
+Expect four matching profiles and a successful follow-up check. For a local Slack listener on the same host, set `SAM_CALLBACK_FILE=.runtime/delivered.json` after Docker setup, or `.runtime/callbacks.json` for a direct IRIS export. When omitted, Sam labels the built-in replay **Recorded callbacks**. Refresh a configured feed by regenerating the report and restarting the reader.
 
 ## Install the SCO component with IPM
 
@@ -78,11 +78,13 @@ npm ci
 node --test --test-name-pattern="replay both PyProd" test/callbacks.test.ts
 ```
 
-The offline test starts at the reader. To verify the actual inbound and outbound adapters, use the Docker path below. [Earlier transfer transcript](clean-install.md) covers the two deliveries and the No ETA decision. The additional partial-promise check runs on main.
+The offline test starts at the reader. To verify the actual inbound and outbound adapters, use the Docker path below. [Installation transcript](clean-install.md) covers both deliveries and the partial promise.
 
 ### Run the file adapters
 
-For an end-to-end install run `./scripts/setup-sco.sh --docker --pyprod` instead of the standard Docker command. The preview mounts the delivered file read-only and fails if the transfer or either score check fails. Run the same command when updating the feed. A standard `--docker` install selects the direct IRIS export again.
+On main, run `./scripts/setup-sco.sh --docker` on a fresh x86-64 Linux host. The earlier `--docker --pyprod` spelling still works. The installer checks the contents and recommendations from both deliveries before starting the preview with `delivered.json`. It stops on a failed transfer or score check. Rerun the installer to regenerate both batches.
+
+For an explicit direct IRIS export use `./scripts/setup-sco.sh --docker --direct`. For subsequent Compose commands in that mode set `SAM_SCORECARD=callbacks.json`. Without an override Compose selects `delivered.json`. The preview reads its file at startup. Recreate the container when changing batches.
 
 For a controlled comparison on the same host, switch the preview between the two verified deliveries. Reload the preview after each command. Choose **Claim call → No ETA → Follow-up**. Both runs show 117 ready. The baseline recommends Golden Oven (13/16). The alternate simulates no replies from Golden Oven and recommends Harvest Hollow (10/16). No shipment or inventory changes. Restore the normal feed with the second command.
 

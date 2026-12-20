@@ -1,4 +1,48 @@
-# Clean install from v1.1.2
+# Docker installation with PyProd · December 20, 2026
+
+[Sam in Slack source tested on main](https://github.com/Xuefeng-Zhu/sam-in-slack/tree/e1a7b4253bd8f05f1c9645ab20e119f8b5fa7a82) · [Transfer script](../scripts/check-bridge.sh) · [Decision checks](../scripts/check-callbacks.ts)
+
+On disposable x86-64 Linux, the default Docker installer ran the IRIS inbound and outbound file adapters. The first JSON batch selected Golden Oven. With Golden Oven silent, the second selected Harvest Hollow. Both kept 117 orders ready. Promising 20 packs reduced the follow-up request from 50 to 30. The installer compared each delivery byte for byte with its IRIS export before starting the preview.
+
+## Reproduce the check
+
+Use the [Docker prerequisites](../README.md#run-sam-and-sco-with-docker) and a fresh checkout of the tested commit. Run the commands at the repository root. This exercises the local preview without Slack credentials. The public browser replay and the hosted Slack service are separate.
+
+```sh
+./scripts/setup-sco.sh --docker
+docker compose exec -T preview printenv SAM_SCORECARD
+cmp .runtime/callbacks.json .runtime/delivered.json
+cmp .runtime/outage.json .runtime/delivered-outage.json
+SAM_SCORECARD=delivered-outage.json docker compose up -d --force-recreate --wait preview
+docker compose exec -T preview node scripts/check-callbacks.ts --outage
+docker compose up -d --force-recreate --wait preview
+docker compose exec -T preview node scripts/check-callbacks.ts
+```
+
+## Selected output
+
+The timestamps are UTC. Build progress and container lifecycle logs are omitted. The harness checked the mounted filename and printed it after the preview passed.
+
+```text
+Sun Dec 20 19:51:28 UTC 2026
+Linux x86_64
+Docker Compose version v2.39.4
+Python 3.9.25
+BRIDGE RUNNING
+IRIS callbacks via PyProd · 4 profiles verified · No ETA → Try Golden Oven Bakery · 50 requested, then 30 after a 20-pack promise · 117 ready
+IRIS callbacks via PyProd · 4 profiles verified · No ETA → Try Harvest Hollow Nut Co. · 50 requested, then 30 after a 20-pack promise · 117 ready
+Both PyProd deliveries verified. Use delivered.json for the normal shift.
+IRIS callbacks via PyProd · 4 profiles verified · No ETA → Try Golden Oven Bakery · 50 requested, then 30 after a 20-pack promise · 117 ready
+Verified all five tools. Monday starts at 117 ready. With 50 packs and a hold: 133 ready.
+20 packs · ship-date priority 127 · SCO Sheets 129
+Verified 117 from stock, 116 with hold, 133 with delivery and hold, 140 after clearance. Handoff, simulation isolation and origin checks passed.
+Default mounted scorecard: delivered.json
+IRIS callbacks via PyProd · 4 profiles verified · No ETA → Try Harvest Hollow Nut Co. · 50 requested, then 30 after a 20-pack promise · 117 ready
+IRIS callbacks via PyProd · 4 profiles verified · No ETA → Try Golden Oven Bakery · 50 requested, then 30 after a 20-pack promise · 117 ready
+Sun Dec 20 19:54:42 UTC 2026
+```
+
+## Clean install from v1.1.2
 
 [Tagged source](https://github.com/Xuefeng-Zhu/sam-in-slack/tree/v1.1.2) · [Installation log, Friday REST response and local closure receipt](https://github.com/Xuefeng-Zhu/sam-in-slack/releases/download/v1.1.2/verification.txt)
 
