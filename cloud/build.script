@@ -1,0 +1,10 @@
+if '##class(%RoutineMgr).UserType("test.ZPM") do $system.OBJ.Load("/tmp/zpm.xml","ck")
+zpm "enable -map -ns SC"
+zn "SC"
+zpm "load /rush"
+set sc=##class(Rush.Install).Run() if 'sc do $system.Status.DisplayError(sc) do ##class(%SYSTEM.Process).Terminate(,1)
+zpm "load /sam-ipm"
+write !,"SAMRESULT=",##class(SamSlack.Callbacks).Demo(),!
+set sc=##class(Rush.DevCloud).LockStarterAccounts() if 'sc do $system.Status.DisplayError(sc) do ##class(%SYSTEM.Process).Terminate(,1)
+if ##class(Rush.DevCloud).VerifyBuild(),##class(%Dictionary.ClassDefinition).%ExistsId("SamSlack.Cloud") write !,"SAM IMAGE READY",!
+halt

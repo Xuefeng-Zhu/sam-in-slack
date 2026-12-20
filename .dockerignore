@@ -19,3 +19,16 @@
 !data/
 !data/snapshot.json
 !data/callbacks.json
+
+!LICENSE
+!data/CONTEST-LICENSE
+!scripts/offline.mjs
+!module.xml
+!iris/
+!iris/SamSlack/
+!iris/SamSlack/Callbacks.cls
+!cloud/
+!cloud/Cloud.cls
+!cloud/start.mjs
+!cloud/httpd-local.conf
+!cloud/build.script
