@@ -38,6 +38,8 @@ RUN mkdir -p /data /dataset /rush /sam/.runtime \
  && tar -xzf /tmp/dataset.tgz -C /dataset --strip-components=2 sc-developer-contest-setup-90f15b90705043aab2cd79092db925acc3604a62/dataset \
  && curl -fsSL --retry 3 https://pm.community.intersystems.com/packages/zpm/0.10.11/installer -o /tmp/zpm.xml \
  && echo "dd992e92e0958c5cbcb304d7cb73abece561a1b35e76bf1e83746e5fdc070908  /tmp/zpm.xml" | sha256sum -c - \
+ && sed -i 's/^    set body=""$/    if (%request.CgiEnvs("REMOTE_ADDR")="127.0.0.1")=0 set %response.Status="403 Forbidden" quit 1\n    set body=""/' /rush/src/Rush/API.cls \
+ && grep -Fq 'REMOTE_ADDR' /rush/src/Rush/API.cls \
  && cp /sam/data/callbacks.json /tmp/sam-callbacks.json \
  && cp /sam/replay.html /rush/src/index.html \
  && rm -f /tmp/rush.tgz /tmp/dataset.tgz \
@@ -47,8 +49,11 @@ USER irisowner
 RUN iris start IRIS quietly \
  && for i in $(seq 1 180); do echo 'write ##class(Ens.Director).IsProductionRunning()_"ready" halt' | iris session IRIS -U SC 2>/dev/null | grep -q 1ready && break; sleep 2; done \
  && iris session IRIS -U %SYS < /tmp/build.script | tee /tmp/build.log \
- && iris stop IRIS quietly \
  && grep -q '^SAM IMAGE READY' /tmp/build.log \
  && sed -n 's/^SAMRESULT=\(\[.*\]\).*/\1/p' /tmp/build.log > /sam/.runtime/callbacks.json \
- && cd /sam && /usr/local/bin/node scripts/check-callbacks.ts .runtime/callbacks.json
+ && cd /sam && /usr/local/bin/node scripts/check-callbacks.ts .runtime/callbacks.json \
+ && curl -fsS --max-time 30 http://127.0.0.1:52773/rush/ -o /tmp/sam-index.html \
+ && test "$(wc -c < /tmp/sam-index.html)" -gt 1000000 \
+ && SCO_URL=http://127.0.0.1:52773/rush/mcp /usr/local/bin/node scripts/verify.ts \
+ && iris stop IRIS quietly
 EXPOSE 52773
